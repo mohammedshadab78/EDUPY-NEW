@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EduPy – Your Dashboard</title>
+  <title>EduPy – Your Learning Dashboard</title>
   <link rel="icon" href="logo.png">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
   <style>
     :root {
       --purple: #6C63FF;
@@ -15,19 +15,26 @@
       --coral: #FF6B6B;
       --coral-dk: #CC4444;
       --mint: #4ECDC4;
-      --mint-dk: #33A89F;
+      --mint-dk: #1F7A72;
       --gold: #F5A623;
-      --gold-dk: #C17D0A;
+      --gold-dk: #B37205;
       --bg: #F4F7FD;
       --card: #FFFFFF;
+      --surface-soft: #F8FAFC;
       --text: #1E1B4B;
       --muted: #5B5B7A;
-      --border: rgba(108,99,255,0.15);
-      --shadow: 0 8px 24px rgba(0,0,0,0.06), 0 2px 0 rgba(108,99,255,0.08);
+      --border: rgba(108, 99, 255, 0.14);
+      --shadow: 0 10px 28px rgba(30, 27, 75, 0.055), 0 2px 0 rgba(108, 99, 255, 0.07);
       --r-xl: 24px;
       --r-lg: 16px;
       --r-md: 12px;
       --ease: cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+
+    @property --value {
+      syntax: '<number>';
+      inherits: true;
+      initial-value: 0;
     }
 
     * {
@@ -38,181 +45,352 @@
 
     html, body {
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     body {
       font-family: 'Inter', sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
     }
 
-    /* ── NAVBAR ── */
-    .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(244, 247, 253, 0.88);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
+    /* ── MAIN SHELL ── */
+    .app-container {
+      max-width: 1220px;
+      width: 100%;
+      margin-inline: auto;
+      padding: 1.75rem 1.25rem 3.5rem;
+      flex: 1 0 auto;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.7rem 1.5rem;
-      gap: 0.6rem;
+      flex-direction: column;
+      gap: 1.5rem;
     }
 
-    .logo {
+    .panel {
+      background: var(--card);
+      border-radius: var(--r-xl);
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      min-inline-size: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .section-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.06rem, 0.95rem + 0.4vw, 1.2rem);
+      font-weight: 800;
+      color: var(--text);
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      font-weight: 800;
-      font-size: 1.15rem;
-      text-decoration: none;
-      color: var(--text);
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.3;
     }
 
-    .logo-icon {
-      background: linear-gradient(135deg, var(--purple), var(--coral));
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 0.85rem;
-      color: #fff;
-      box-shadow: 0 3px 0 var(--purple-dk);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      flex-wrap: wrap;
-    }
-
-    .nav-btn {
-      padding: 0.38rem 0.9rem;
-      border-radius: 40px;
-      font-weight: 600;
-      text-decoration: none;
-      background: rgba(108, 99, 255, 0.09);
-      color: var(--purple);
+    .section-sub {
       font-size: 0.82rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      border: none;
-      transition: 0.18s;
+      color: var(--muted);
+      margin-top: 0.25rem;
+      line-height: 1.45;
     }
 
-    .nav-btn:hover, .nav-btn.active {
-      background: var(--purple);
-      color: #fff;
-    }
-
-    /* ── CONTAINER ── */
-    .app-container {
-      max-width: 1200px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 2rem 1.5rem 4rem;
-      flex-grow: 1;
-    }
-
-    /* ── DASHBOARD HEADER ── */
-    .dashboard-header {
-      background: linear-gradient(135deg, #E8EEFF 0%, #F5F7FF 50%, #FFF0F5 100%);
+    /* ── HERO COMMAND BANNER ── */
+    .dashboard-hero {
+      background: linear-gradient(135deg, #E8EEFF 0%, #F7F8FF 54%, #FFF1F6 100%);
       border-radius: var(--r-xl);
-      padding: 2.2rem;
+      padding: 1.85rem 2rem;
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      gap: 1.5rem;
-      margin-bottom: 2rem;
-      flex-wrap: wrap;
+      gap: 1.5rem 2rem;
     }
 
-    .header-info h1 {
+    .hero-main {
+      min-inline-size: 0;
+    }
+
+    .hero-meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.28rem 0.75rem;
+      border-radius: 99px;
+      background: rgba(108, 99, 255, 0.1);
+      color: var(--purple-dk);
+      border: 1px solid rgba(108, 99, 255, 0.2);
+    }
+
+    .meta-pill.verified {
+      background: rgba(31, 122, 114, 0.1);
+      color: var(--mint-dk);
+      border-color: rgba(31, 122, 114, 0.25);
+    }
+
+    .meta-pill.gold {
+      background: rgba(245, 166, 35, 0.14);
+      color: var(--gold-dk);
+      border-color: rgba(245, 166, 35, 0.32);
+    }
+
+    .hero-main h1 {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 1.8rem;
+      font-size: clamp(1.38rem, 1.1rem + 1.2vw, 1.9rem);
       font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      margin-bottom: 0.4rem;
+    }
+
+    .hero-main h1 strong {
       background: linear-gradient(135deg, var(--purple), var(--coral-dk));
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      margin-bottom: 0.4rem;
     }
 
-    .header-info p {
+    .hero-subtitle {
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin-bottom: 1.2rem;
     }
 
-    .btn-continue {
-      padding: 0.85rem 1.8rem;
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .btn-primary-cta {
+      min-height: 44px;
+      padding: 0.72rem 1.45rem;
       border-radius: 999px;
       background: var(--purple);
       color: #fff;
+      font-family: inherit;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       text-decoration: none;
-      box-shadow: 0 4px 0 var(--purple-dk), 0 8px 16px rgba(108, 99, 255, 0.25);
+      box-shadow: 0 4px 0 var(--purple-dk), 0 8px 18px rgba(108, 99, 255, 0.24);
       transition: transform 0.15s, box-shadow 0.15s;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 0.45rem;
       border: none;
       cursor: pointer;
     }
 
-    .btn-continue:hover {
+    .btn-primary-cta:hover {
       transform: translateY(-2px);
-      box-shadow: 0 6px 0 var(--purple-dk), 0 12px 20px rgba(108, 99, 255, 0.35);
+      box-shadow: 0 6px 0 var(--purple-dk), 0 12px 22px rgba(108, 99, 255, 0.32);
     }
 
-    .btn-continue:active {
+    .btn-primary-cta:active {
       transform: translateY(2px);
       box-shadow: 0 2px 0 var(--purple-dk);
     }
 
-    /* ── STATS ROW ── */
+    .btn-quick-chip {
+      min-height: 40px;
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text);
+      border: 1px solid rgba(108, 99, 255, 0.2);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      transition: border-color 0.15s, transform 0.15s, background-color 0.15s;
+    }
+
+    .btn-quick-chip:hover {
+      border-color: var(--purple);
+      background: #FFFFFF;
+      transform: translateY(-1px);
+      color: var(--purple-dk);
+    }
+
+    .btn-primary-cta:focus-visible,
+    .btn-quick-chip:focus-visible,
+    .level-action-link:focus-visible,
+    .practice-link:focus-visible,
+    .tab-btn:focus-visible {
+      outline: 3px solid var(--purple);
+      outline-offset: 2px;
+    }
+
+    /* ── PROGRESS RING (Native <progress> + conic-gradient) ── */
+    .hero-ring-card {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(108, 99, 255, 0.18);
+      border-radius: var(--r-lg);
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+      min-width: 175px;
+    }
+
+    .progress-ring-wrapper {
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    progress.progress-ring {
+      appearance: none;
+      --size: 112px;
+      --thickness: 12px;
+      --track-color: rgba(108, 99, 255, 0.14);
+      --fill-color: #6C63FF;
+      --value: attr(value type(<number>));
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: conic-gradient(
+        var(--fill-color) calc(var(--value) * 1%),
+        var(--track-color) 0
+      );
+      background-clip: border-area;
+      border: var(--thickness) solid transparent;
+      background-origin: border-box;
+      transition: --value 0s ease-in-out;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      progress.progress-ring {
+        transition: --value 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+    }
+
+    @media (forced-colors: active) {
+      progress.progress-ring {
+        forced-color-adjust: none;
+        --fill-color: CanvasText;
+        --track-color: Canvas;
+      }
+    }
+
+    @supports not (background-clip: border-area) {
+      progress.progress-ring {
+        border: 0;
+        mask-image: radial-gradient(
+          transparent calc(50% - var(--thickness)),
+          black calc(50% - var(--thickness) + 0.5px)
+        );
+      }
+    }
+
+    progress.progress-ring::-webkit-progress-bar { display: none; background: none; }
+    progress.progress-ring::-webkit-progress-value { display: none; background: none; }
+    progress.progress-ring::-moz-progress-bar { display: none; background: none; }
+    progress.progress-ring::slider-fill { display: none; background: none; }
+
+    progress.progress-ring[value="100"] {
+      --fill-color: #1F7A72;
+    }
+
+    .progress-ring-content {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .ring-percent {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .ring-sub {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .ring-caption {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    @media (max-width: 760px) {
+      .dashboard-hero {
+        grid-template-columns: 1fr;
+        padding: 1.4rem;
+      }
+      .hero-ring-card {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 1rem;
+      }
+    }
+
+    /* ── KPI SUMMARY ROW ── */
     .stats-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1.25rem;
-      margin-bottom: 2rem;
+      gap: 1rem;
     }
 
     .stat-card {
       background: var(--card);
       border-radius: var(--r-lg);
-      padding: 1.5rem;
+      padding: 1.25rem 1.3rem;
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
       display: flex;
       align-items: center;
-      gap: 1.2rem;
-      transition: transform 0.22s var(--ease);
+      gap: 1rem;
+      min-inline-size: 0;
+      transition: transform 0.2s var(--ease);
     }
 
     .stat-card:hover {
-      transform: translateY(-4px);
+      transform: translateY(-3px);
     }
 
     .stat-icon {
-      font-size: 2.2rem;
-      width: 54px;
-      height: 54px;
-      background: rgba(108, 99, 255, 0.08);
+      font-size: 1.75rem;
+      width: 50px;
+      height: 50px;
+      background: rgba(108, 99, 255, 0.09);
       border-radius: var(--r-md);
       display: flex;
       align-items: center;
@@ -220,321 +398,103 @@
       flex-shrink: 0;
     }
 
-    .stat-card.streak .stat-icon {
-      background: rgba(255, 107, 107, 0.08);
-    }
-
-    .stat-card.badges .stat-icon {
-      background: rgba(245, 166, 35, 0.08);
-    }
+    .stat-card.streak .stat-icon { background: rgba(255, 107, 107, 0.11); }
+    .stat-card.badges .stat-icon { background: rgba(245, 166, 35, 0.13); }
+    .stat-card.notes .stat-icon { background: rgba(78, 205, 196, 0.14); }
+    .stat-card.practice .stat-icon { background: rgba(108, 99, 255, 0.11); }
 
     .stat-details {
       display: flex;
       flex-direction: column;
+      min-inline-size: 0;
     }
 
     .stat-val {
-      font-size: 1.5rem;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.4rem;
       font-weight: 800;
       color: var(--text);
       line-height: 1.2;
     }
 
     .stat-lbl {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      margin-top: 0.2rem;
+      margin-top: 0.15rem;
     }
 
-    /* ── MAIN CONTENT GRID ── */
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: 1.6fr 1fr;
-      gap: 1.5rem;
-    }
-
-    @media (max-width: 900px) {
-      .dashboard-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .section-title {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .panel {
-      background: var(--card);
-      border-radius: var(--r-xl);
-      padding: 1.8rem;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      margin-bottom: 1.5rem;
-    }
-
-    /* ── PROGRESS SECTION ── */
-    .level-list {
-      display: flex;
-      flex-direction: column;
-      gap: 1.1rem;
-    }
-
-    .level-item {
-      display: flex;
-      flex-direction: column;
-      background: #F8FAFC;
-      border-radius: var(--r-md);
-      padding: 1rem 1.2rem;
-      border: 1px solid rgba(108, 99, 255, 0.08);
-      transition: background-color 0.2s;
-    }
-
-    .level-item:hover {
-      background: #F1F5F9;
-    }
-
-    .level-item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.6rem;
-    }
-
-    .level-info {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .level-name {
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .level-sub {
-      font-size: 0.76rem;
+    .stat-hint {
+      font-size: 0.74rem;
       color: var(--muted);
-    }
-
-    .level-score-badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 0.25rem 0.7rem;
-      border-radius: 30px;
-      background: rgba(108, 99, 255, 0.08);
-      color: var(--purple);
-    }
-
-    .level-score-badge.passed {
-      background: rgba(78, 205, 196, 0.12);
-      color: var(--mint-dk);
-    }
-
-    .level-progress-track {
-      height: 6px;
-      background: rgba(108, 99, 255, 0.08);
-      border-radius: 10px;
-      overflow: hidden;
-      margin-bottom: 0.3rem;
-    }
-
-    .level-progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--purple), var(--mint));
-      border-radius: 10px;
-      width: 0%;
-      transition: width 0.8s ease;
-    }
-
-    /* ── BADGES PANEL ── */
-    .badges-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-      gap: 0.8rem;
-    }
-
-    .badge-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 0.8rem 0.5rem;
-      border-radius: var(--r-md);
-      background: #F8FAFC;
-      border: 1.5px dashed rgba(108, 99, 255, 0.2);
-      opacity: 0.45;
-      transition: all 0.2s;
-    }
-
-    .badge-card.unlocked {
-      background: linear-gradient(135deg, rgba(245, 166, 35, 0.08), rgba(249, 199, 79, 0.05));
-      border: 1.5px solid rgba(245, 166, 35, 0.35);
-      box-shadow: 0 4px 12px rgba(245, 166, 35, 0.08);
-      opacity: 1;
-      transform: scale(1.02);
-    }
-
-    .badge-card.unlocked:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(245, 166, 35, 0.15);
-    }
-
-    .badge-emoji {
-      font-size: 2rem;
-      margin-bottom: 0.35rem;
-      line-height: 1;
-    }
-
-    .badge-name {
-      font-size: 0.65rem;
-      font-weight: 800;
-      color: var(--text);
-      line-height: 1.2;
-    }
-
-    /* ── FOOTER ── */
-    .footer {
-      background: #1e1b4b;
-      padding: 1.2rem 1.5rem;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.8rem;
-      border-radius: 28px 28px 0 0;
-      color: rgba(255,255,255,0.55);
-      font-size: 0.8rem;
-      margin-top: 3rem;
-    }
-
-    .footer a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 2rem;
-      left: 50%;
-      transform: translateX(-50%) translateY(100px);
-      background: #1e1b4b;
-      color: #fff;
-      padding: 0.75rem 1.5rem;
-      border-radius: 40px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-      z-index: 1000;
-      transition: transform 0.35s var(--ease), opacity 0.3s;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-    }
-
-    /* Heatmap styling */
-    .heatmap-cell {
-      width: 10px;
-      height: 10px;
-      border-radius: 2px;
-      transition: transform 0.1s ease;
-      cursor: pointer;
-    }
-    .heatmap-cell:hover {
-      transform: scale(1.35);
-      z-index: 10;
-    }
-    .heatmap-cell.level-0 { background-color: var(--heatmap-0, rgba(108, 99, 255, 0.05)) !important; border: 1px solid rgba(128,128,128,0.1) !important; }
-    .heatmap-cell.level-1 { background-color: var(--heatmap-1, rgba(108, 99, 255, 0.25)) !important; }
-    .heatmap-cell.level-2 { background-color: var(--heatmap-2, rgba(108, 99, 255, 0.5)) !important; }
-    .heatmap-cell.level-3 { background-color: var(--heatmap-3, rgba(108, 99, 255, 0.75)) !important; }
-    .heatmap-cell.level-4 { background-color: var(--heatmap-4, #6C63FF) !important; }
-
-    /* Responsive adjustments for analytics grid */
-    .analytics-row {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 1.25rem;
-      margin-bottom: 2rem;
-    }
-    @media (max-width: 900px) {
-      .analytics-row {
-        grid-template-columns: 1fr !important;
-      }
-    }
-    @media (max-width: 580px) {
-      .charts-inner-grid {
-        grid-template-columns: 1fr !important;
-      }
+      margin-top: 0.2rem;
     }
 
     /* ── ROADMAP SKILL TREE ── */
     .roadmap-panel {
-      padding: 1.5rem;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--r-xl);
-      box-shadow: var(--shadow);
-      margin-bottom: 2rem;
-      position: relative; /* to contain the preview card */
+      position: relative;
     }
+
+    .roadmap-legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .legend-dot.passed { background: #F5A623; box-shadow: 0 0 8px rgba(245,166,35,0.6); }
+    .legend-dot.active { background: #4ECDC4; box-shadow: 0 0 8px rgba(78,205,196,0.7); }
+    .legend-dot.locked { background: #475569; }
+
     .roadmap-svg-container {
       width: 100%;
-      background: #030816; /* Deep space black/blue */
       background: radial-gradient(circle at 50% 50%, #08122c 0%, #030816 100%);
       border-radius: var(--r-lg);
-      padding: 24px 12px;
+      padding: 20px 10px;
       border: 1.5px solid var(--border);
-      box-shadow: inset 0 4px 24px rgba(0,0,0,0.7), 0 8px 32px rgba(108, 99, 255, 0.05);
+      box-shadow: inset 0 4px 24px rgba(0, 0, 0, 0.7), 0 8px 32px rgba(108, 99, 255, 0.05);
       position: relative;
-      overflow: hidden;
+      overflow: clip;
     }
+
     .roadmap-svg-container svg {
       display: block;
+      width: 100%;
+      height: auto;
       margin: 0 auto;
-      transition: all 0.5s var(--ease);
     }
-    
-    /* Cosmic animations */
-    @keyframes twinkle-slow {
-      0%, 100% { opacity: 0.15; }
-      50% { opacity: 0.7; }
-    }
-    @keyframes twinkle-mid {
-      0%, 100% { opacity: 0.35; }
-      50% { opacity: 0.95; }
-    }
-    @keyframes twinkle-fast {
-      0%, 100% { opacity: 0.5; }
-      50% { opacity: 1.0; }
-    }
+
+    @keyframes twinkle-slow { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.7; } }
+    @keyframes twinkle-mid { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.95; } }
+    @keyframes twinkle-fast { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
     .twinkle-slow { animation: twinkle-slow 4s infinite ease-in-out; }
     .twinkle-mid { animation: twinkle-mid 2.5s infinite ease-in-out; }
     .twinkle-fast { animation: twinkle-fast 1.5s infinite ease-in-out; }
-    
-    @keyframes rotateClockwise {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-    @keyframes rotateCounterClockwise {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(-360deg); }
-    }
+
+    @keyframes rotateClockwise { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes rotateCounterClockwise { 0% { transform: rotate(0deg); } 100% { transform: rotate(-360deg); } }
+
     .node-orbit {
       fill: none;
-      stroke: rgba(108, 99, 255, 0.15);
+      stroke: rgba(108, 99, 255, 0.18);
       stroke-width: 1.2;
       stroke-dasharray: 6 4;
       transform-origin: 0px 0px;
@@ -553,38 +513,56 @@
       stroke-dasharray: 10 4;
       animation: rotateCounterClockwise 10s infinite linear;
     }
-    
+
+    .roadmap-node {
+      cursor: pointer;
+      outline: none;
+    }
+    .roadmap-node:focus-visible .node-orbit {
+      stroke: #FFFFFF;
+      stroke-width: 2.5;
+      stroke-dasharray: none;
+    }
+
     .node-bg {
       fill: url(#nodeLockedBgGrad);
       stroke: #17243c;
       stroke-width: 3.5;
-      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-      cursor: pointer;
+      transition: all 0.25s ease;
     }
     .node-inner {
       fill: #060b17;
       fill-opacity: 0.85;
-      transition: all 0.3s var(--ease);
-      cursor: pointer;
     }
     .node-emoji {
       font-size: 20px;
       text-anchor: middle;
       dominant-baseline: middle;
-      cursor: pointer;
       user-select: none;
-      transition: transform 0.25s ease;
     }
-    
-    /* Passed node styling */
+    .node-caption-bg {
+      fill: rgba(10, 18, 36, 0.85);
+      stroke: rgba(148, 163, 184, 0.25);
+      stroke-width: 1;
+    }
+    .roadmap-node.passed .node-caption-bg { stroke: rgba(245, 166, 35, 0.48); }
+    .roadmap-node.active .node-caption-bg { stroke: rgba(78, 205, 196, 0.6); }
+    .node-caption-text {
+      fill: #E2E8F0;
+      font-family: 'Inter', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: middle;
+      user-select: none;
+    }
+
     .roadmap-node.passed .node-bg {
       stroke: url(#passedGrad);
       fill: url(#nodePassedBgGrad);
       stroke-width: 4.5;
       filter: drop-shadow(0 0 12px rgba(245, 166, 35, 0.45));
     }
-    
-    /* Active node pulse */
     .roadmap-node.active .node-bg {
       stroke: url(#activeGrad);
       fill: url(#nodeActiveBgGrad);
@@ -592,77 +570,20 @@
       filter: drop-shadow(0 0 16px rgba(78, 205, 196, 0.65));
       animation: nodePulse 2s infinite alternate var(--ease);
     }
-    .roadmap-node.active .node-emoji {
-      animation: emojiBounce 2s infinite alternate var(--ease);
-    }
-    
-    /* Locked state */
-    .roadmap-node.locked {
-      opacity: 0.55;
-      transition: opacity 0.3s ease;
-    }
-    .roadmap-node.locked:hover {
-      opacity: 0.9;
-    }
-    
-    /* Hover effects */
-    .roadmap-node:hover .node-bg {
-      transform: scale(1.1);
-      stroke-width: 4.5;
-    }
-    .roadmap-node:hover .node-emoji {
-      transform: scale(1.15) translateY(-2px);
-    }
-    .roadmap-node:hover .node-orbit {
-      stroke-width: 2.2;
-      stroke-dasharray: 8 3;
-    }
-    
+    .roadmap-node.locked { opacity: 0.6; }
+    .roadmap-node.locked:hover { opacity: 0.92; }
+    .roadmap-node:hover .node-bg { transform: scale(1.08); }
+
     @keyframes nodePulse {
       0% { filter: drop-shadow(0 0 6px rgba(78, 205, 196, 0.35)); }
       100% { filter: drop-shadow(0 0 18px rgba(78, 205, 196, 0.75)); }
     }
-    @keyframes emojiBounce {
-      0% { transform: translateY(0); }
-      100% { transform: translateY(-3px); }
-    }
-    
-    /* Path lines */
-    .roadmap-path-bg {
-      stroke: #0d162a;
-      stroke-width: 8;
-      stroke-linecap: round;
-      fill: none;
-    }
-    
-    .roadmap-path-glow {
-      fill: none;
-      stroke-linecap: round;
-      opacity: 0.25;
-      filter: blur(5px);
-      transition: all 0.3s ease;
-    }
-    .roadmap-path-glow.passed {
-      stroke: url(#passedGrad);
-      stroke-width: 14;
-    }
-    .roadmap-path-glow.active {
-      stroke: url(#activeGrad);
-      stroke-width: 16;
-      animation: glowPulse 2s infinite alternate ease-in-out;
-    }
-    @keyframes glowPulse {
-      0% { opacity: 0.15; filter: blur(4px); }
-      100% { opacity: 0.45; filter: blur(8px); }
-    }
-    
-    .roadmap-path-passed {
-      stroke: url(#passedGrad);
-      stroke-width: 5.5;
-      stroke-linecap: round;
-      fill: none;
-      filter: drop-shadow(0 0 6px rgba(245,166,35,0.35));
-    }
+
+    .roadmap-path-bg { stroke: #0d162a; stroke-width: 8; stroke-linecap: round; fill: none; }
+    .roadmap-path-glow { fill: none; stroke-linecap: round; opacity: 0.25; filter: blur(5px); }
+    .roadmap-path-glow.passed { stroke: url(#passedGrad); stroke-width: 14; }
+    .roadmap-path-glow.active { stroke: url(#activeGrad); stroke-width: 16; }
+    .roadmap-path-passed { stroke: url(#passedGrad); stroke-width: 5.5; stroke-linecap: round; fill: none; }
     .roadmap-path-active {
       stroke: url(#activeGrad);
       stroke-width: 5.5;
@@ -670,29 +591,29 @@
       fill: none;
       stroke-dasharray: 10 5;
       animation: dashMove 1s infinite linear;
-      filter: drop-shadow(0 0 8px rgba(78, 205, 196, 0.55));
     }
-    
-    @keyframes dashMove {
-      to { stroke-dashoffset: -15; }
+    @keyframes dashMove { to { stroke-dashoffset: -15; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .twinkle-slow, .twinkle-mid, .twinkle-fast,
+      .node-orbit, .roadmap-node.active .node-bg, .roadmap-path-active {
+        animation: none !important;
+      }
     }
-    
-    /* Glassmorphic Details Card */
+
     .roadmap-preview-card {
       position: absolute;
-      background: rgba(10, 18, 36, 0.88);
+      background: rgba(10, 18, 36, 0.92);
       backdrop-filter: blur(16px) saturate(180%);
       -webkit-backdrop-filter: blur(16px) saturate(180%);
-      border: 1.5px solid rgba(108, 99, 255, 0.3);
+      border: 1.5px solid rgba(108, 99, 255, 0.35);
       border-radius: var(--r-md);
       padding: 18px;
-      width: 275px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.65), 0 0 25px rgba(108,99,255,0.15);
+      width: 280px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.65);
       display: none;
       z-index: 1000;
       color: #f1f5f9;
-      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-      transition: all 0.25s ease;
     }
     .roadmap-preview-card .preview-close-btn {
       position: absolute;
@@ -700,31 +621,26 @@
       right: 12px;
       background: none;
       border: none;
-      color: #8da4c0;
-      font-size: 18px;
+      color: #94a3b8;
+      font-size: 20px;
       font-weight: 700;
       cursor: pointer;
       line-height: 1;
-      padding: 2px;
-      transition: color 0.2s ease, transform 0.2s ease;
+      min-width: 28px;
+      min-height: 28px;
     }
-    .roadmap-preview-card .preview-close-btn:hover {
-      color: var(--coral);
-      transform: scale(1.15);
-    }
+    .roadmap-preview-card .preview-close-btn:hover { color: var(--coral); }
     .roadmap-preview-card h3 {
       font-size: 13.5px;
       font-weight: 800;
       color: var(--purple-lt);
       margin-bottom: 6px;
-      padding-right: 15px; /* space for close button */
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      padding-right: 22px;
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
     .roadmap-preview-card p {
       font-size: 12px;
-      color: #a3b8cc;
+      color: #cbd5e1;
       line-height: 1.45;
       margin-bottom: 12px;
     }
@@ -732,25 +648,13 @@
       width: 100%;
       background: linear-gradient(135deg, var(--purple), var(--purple-dk));
       color: white;
-      border: none;
       border-radius: 8px;
       padding: 9px 12px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
-      cursor: pointer;
       text-align: center;
       display: block;
       text-decoration: none;
-      box-shadow: 0 3px 0 var(--purple-dk);
-      transition: all 0.15s ease;
-    }
-    .roadmap-preview-card .preview-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 0 var(--purple-dk);
-    }
-    .roadmap-preview-card .preview-btn:active {
-      transform: translateY(1px);
-      box-shadow: 0 1px 0 var(--purple-dk);
     }
     .roadmap-preview-card .preview-status {
       font-size: 10px;
@@ -760,27 +664,11 @@
       display: inline-block;
       margin-bottom: 10px;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
     }
-    .roadmap-preview-card .preview-status.locked {
-      background: rgba(255, 107, 107, 0.15);
-      color: var(--coral);
-    }
-    .roadmap-preview-card .preview-status.active {
-      background: rgba(78, 205, 196, 0.15);
-      color: var(--mint);
-    }
-    .roadmap-preview-card .preview-status.passed {
-      background: rgba(245, 166, 35, 0.15);
-      color: var(--gold);
-    }
+    .roadmap-preview-card .preview-status.locked { background: rgba(255, 107, 107, 0.16); color: var(--coral); }
+    .roadmap-preview-card .preview-status.active { background: rgba(78, 205, 196, 0.16); color: var(--mint); }
+    .roadmap-preview-card .preview-status.passed { background: rgba(245, 166, 35, 0.16); color: var(--gold); }
 
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.9) translateY(12px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    /* Mobile drawer view for the preview card */
     @media (max-width: 576px) {
       .roadmap-preview-card.mobile-drawer {
         position: fixed !important;
@@ -790,14 +678,546 @@
         top: auto !important;
         width: calc(100% - 32px) !important;
         border-radius: var(--r-lg);
-        animation: drawerSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5), 0 10px 30px rgba(0, 0, 0, 0.7);
         z-index: 2000;
       }
-      @keyframes drawerSlideUp {
-        0% { transform: translateY(100%); opacity: 0; }
-        100% { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ── MAIN WORKSPACE GRID ── */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
       }
+    }
+
+    .sidebar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      min-inline-size: 0;
+    }
+
+    /* ── ACCESSIBLE FILTER TABS ── */
+    .filter-tablist {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      position: relative;
+      flex: none;
+      background: none;
+      border: none;
+      padding: 0.55rem 0.9rem 0.65rem;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--purple-dk);
+    }
+
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--purple);
+    }
+
+    /* ── CURRICULUM LEVEL CARDS ── */
+    .level-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .level-item {
+      background: var(--surface-soft);
+      border-radius: var(--r-md);
+      padding: 1rem 1.15rem;
+      border: 1px solid rgba(108, 99, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .level-item.is-active {
+      border-color: rgba(78, 205, 196, 0.45);
+      background: linear-gradient(135deg, rgba(78, 205, 196, 0.06), #FFFFFF);
+    }
+
+    .level-item.is-passed {
+      border-color: rgba(31, 122, 114, 0.22);
+    }
+
+    .level-item.is-locked {
+      opacity: 0.72;
+    }
+
+    .level-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .level-title-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      min-inline-size: 0;
+      flex: 1 1 220px;
+    }
+
+    .level-num-pill {
+      background: rgba(108, 99, 255, 0.12);
+      color: var(--purple-dk);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.28rem 0.55rem;
+      border-radius: 8px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .level-item.is-passed .level-num-pill {
+      background: rgba(31, 122, 114, 0.14);
+      color: var(--mint-dk);
+    }
+
+    .level-item.is-active .level-num-pill {
+      background: var(--purple);
+      color: #fff;
+    }
+
+    .level-info {
+      display: flex;
+      flex-direction: column;
+      min-inline-size: 0;
+    }
+
+    .level-name {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .level-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .level-score-badge {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 0.28rem 0.72rem;
+      border-radius: 99px;
+      background: rgba(108, 99, 255, 0.09);
+      color: var(--purple-dk);
+      white-space: nowrap;
+    }
+
+    .level-score-badge.passed {
+      background: rgba(31, 122, 114, 0.12);
+      color: var(--mint-dk);
+    }
+
+    .level-score-badge.locked {
+      background: rgba(91, 91, 122, 0.12);
+      color: var(--muted);
+    }
+
+    .level-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .level-progress-track {
+      flex: 1;
+      height: 7px;
+      background: rgba(108, 99, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .level-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--purple), var(--mint));
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.6s ease;
+    }
+
+    .level-pct-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 36px;
+      text-align: right;
+    }
+
+    .level-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .level-action-link {
+      min-height: 34px;
+      padding: 0.35rem 0.85rem;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      border: 1px solid rgba(108, 99, 255, 0.2);
+      color: var(--purple-dk);
+      background: #FFFFFF;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .level-action-link:hover {
+      background: rgba(108, 99, 255, 0.08);
+      border-color: var(--purple);
+    }
+
+    .level-action-link.primary {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #FFFFFF;
+    }
+
+    .level-action-link.primary:hover {
+      background: var(--purple-dk);
+    }
+
+    .level-locked-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* ── BADGES & CERTIFICATE SIDEBAR ── */
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .badge-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0.85rem 0.55rem;
+      border-radius: var(--r-md);
+      background: var(--surface-soft);
+      border: 1.5px dashed rgba(108, 99, 255, 0.2);
+      opacity: 0.58;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+
+    .badge-card.unlocked {
+      background: linear-gradient(135deg, rgba(245, 166, 35, 0.1), rgba(249, 199, 79, 0.05));
+      border: 1.5px solid rgba(245, 166, 35, 0.42);
+      opacity: 1;
+    }
+
+    .badge-card.unlocked:hover {
+      transform: translateY(-2px);
+    }
+
+    .badge-emoji {
+      font-size: 1.8rem;
+      margin-bottom: 0.35rem;
+      line-height: 1;
+    }
+
+    .badge-name {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .badge-desc {
+      font-size: 0.66rem;
+      color: var(--muted);
+      margin-top: 0.22rem;
+      line-height: 1.25;
+    }
+
+    .cert-box {
+      margin-top: 1.15rem;
+      padding: 1rem;
+      border-radius: var(--r-md);
+      background: linear-gradient(135deg, rgba(108, 99, 255, 0.07), rgba(78, 205, 196, 0.08));
+      border: 1px solid rgba(108, 99, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .cert-box-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .cert-box-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .practice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    .practice-link {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      padding: 0.85rem;
+      border-radius: var(--r-md);
+      background: var(--surface-soft);
+      border: 1px solid rgba(108, 99, 255, 0.14);
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .practice-link:hover {
+      border-color: var(--purple);
+      transform: translateY(-2px);
+    }
+
+    .practice-count {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--purple-dk);
+    }
+
+    .practice-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* ── ANALYTICS & HEATMAP ── */
+    .analytics-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 960px) {
+      .analytics-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .charts-inner-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 640px) {
+      .charts-inner-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-box {
+      background: var(--surface-soft);
+      border: 1px solid rgba(108, 99, 255, 0.1);
+      border-radius: var(--r-md);
+      padding: 0.9rem;
+      min-inline-size: 0;
+    }
+
+    .chart-box-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 0.65rem;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      height: 225px;
+      width: 100%;
+    }
+
+    .chart-wrapper canvas {
+      display: block;
+    }
+
+    .heatmap-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .heatmap-scroll {
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .heatmap-with-days {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      width: max-content;
+      margin-inline: auto;
+    }
+
+    .heatmap-weekdays {
+      display: grid;
+      grid-template-rows: repeat(7, 12px);
+      gap: 4px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 12px;
+      text-align: right;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-rows: repeat(7, 12px);
+      grid-auto-flow: column;
+      grid-auto-columns: 12px;
+      gap: 4px;
+    }
+
+    .heatmap-cell {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      transition: transform 0.1s ease;
+    }
+
+    .heatmap-cell:hover {
+      transform: scale(1.28);
+    }
+
+    .heatmap-cell.level-0 { background-color: var(--heatmap-0, rgba(108, 99, 255, 0.08)); border: 1px solid rgba(108, 99, 255, 0.1); }
+    .heatmap-cell.level-1 { background-color: var(--heatmap-1, rgba(108, 99, 255, 0.28)); }
+    .heatmap-cell.level-2 { background-color: var(--heatmap-2, rgba(108, 99, 255, 0.52)); }
+    .heatmap-cell.level-3 { background-color: var(--heatmap-3, rgba(108, 99, 255, 0.76)); }
+    .heatmap-cell.level-4 { background-color: var(--heatmap-4, #6C63FF); }
+
+    .heatmap-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .heatmap-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .heatmap-legend-cell {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+    }
+
+    .empty-chart-note {
+      margin-top: 0.75rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      background: var(--surface-soft);
+      padding: 0.55rem 0.85rem;
+      border-radius: 10px;
+    }
+
+    /* ── FOOTER & TOAST ── */
+    .footer {
+      background: #1e1b4b;
+      padding: 1.2rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      border-radius: 28px 28px 0 0;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 0.82rem;
+    }
+
+    .footer a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1e1b4b;
+      color: #fff;
+      padding: 0.75rem 1.5rem;
+      border-radius: 40px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      z-index: 1000;
+      transition: transform 0.35s var(--ease), opacity 0.3s;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
     }
   </style>
 </head>
@@ -810,7 +1230,7 @@
       <span class="nav-title">EduPy</span>
     </a>
 
-    <button class="hamburger" id="hamburger" aria-label="Menu">
+    <button type="button" class="hamburger" id="hamburger" aria-label="Menu">
       <span></span><span></span><span></span>
     </button>
 
@@ -820,119 +1240,264 @@
   </header>
 
   <!-- DASHBOARD CONTAINER -->
-  <div class="app-container">
+  <main class="app-container">
 
-    <!-- Header Greeting & CTA -->
-    <div class="dashboard-header">
-      <div class="header-info">
-        <h1 id="welcomeText">Hi there, Learner!</h1>
-        <p>Your Python progress is looking stellar. Keep pushing forward!</p>
+    <!-- 1. HERO COMMAND BANNER -->
+    <section class="dashboard-hero" aria-labelledby="welcomeText">
+      <div class="hero-main">
+        <div class="hero-meta-row">
+          <span class="meta-pill" id="rolePill">Student</span>
+          <span class="meta-pill" id="verifiedPill">Checking verification...</span>
+          <span class="meta-pill gold" id="lastActivePill">Last active: Today</span>
+        </div>
+        <h1 id="welcomeText">Welcome back, Learner!</h1>
+        <p class="hero-subtitle" id="heroSubtitle">
+          Loading your Python curriculum progress and milestones...
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn-primary-cta" id="continueBtn">
+            🚀 Continue Learning
+          </button>
+          <a href="home.html" class="btn-quick-chip">💻 Python IDE</a>
+          <a href="notes.html" class="btn-quick-chip">📖 Notes</a>
+          <a href="puzzles.html" class="btn-quick-chip">🧩 Puzzles</a>
+          <a href="certificate.html" class="btn-quick-chip">🎓 Certificate</a>
+        </div>
       </div>
-      <div>
-        <button class="btn-continue" id="continueBtn">
-          <span>🚀 Continue Learning</span>
-        </button>
-      </div>
-    </div>
 
-    <!-- Stats row -->
-    <div class="stats-row">
+      <!-- Native Accessible Progress Ring -->
+      <div class="hero-ring-card">
+        <div class="progress-ring-wrapper">
+          <progress
+            id="courseProgressRing"
+            class="progress-ring"
+            value="0"
+            max="100"
+            aria-label="Course completion percentage"
+            aria-valuetext="0 of 6 levels passed"
+          ></progress>
+          <div class="progress-ring-content" aria-hidden="true">
+            <span class="ring-percent" id="ringPercentText">0%</span>
+            <span class="ring-sub" id="ringLevelsText">0 / 6 levels</span>
+          </div>
+        </div>
+        <span class="ring-caption">Course Mastery</span>
+      </div>
+    </section>
+
+    <!-- 2. SYSTEMATIC KPI STRIP -->
+    <section class="stats-row" aria-label="Learning summary statistics">
       <div class="stat-card streak">
-        <div class="stat-icon">🔥</div>
+        <div class="stat-icon" aria-hidden="true">🔥</div>
         <div class="stat-details">
-          <span class="stat-val" id="streakVal">1</span>
-          <span class="stat-lbl">Day Streak</span>
+          <span class="stat-val" id="streakVal">1 Day</span>
+          <span class="stat-lbl">Current Streak</span>
+          <span class="stat-hint">Consecutive active days</span>
         </div>
       </div>
 
       <div class="stat-card badges">
-        <div class="stat-icon">🎖️</div>
+        <div class="stat-icon" aria-hidden="true">🎖️</div>
         <div class="stat-details">
-          <span class="stat-val" id="badgeCount">0</span>
+          <span class="stat-val" id="badgeCount">0 / 6</span>
           <span class="stat-lbl">Badges Earned</span>
+          <span class="stat-hint" id="avgScoreHint">Avg score: —</span>
         </div>
       </div>
 
-      <div class="stat-card level">
-        <div class="stat-icon">⭐</div>
+      <div class="stat-card notes">
+        <div class="stat-icon" aria-hidden="true">📖</div>
         <div class="stat-details">
-          <span class="stat-val" id="levelVal">Level 1</span>
-          <span class="stat-lbl">Active Level</span>
+          <span class="stat-val" id="notesReadVal">0</span>
+          <span class="stat-lbl">Topics Read</span>
+          <span class="stat-hint" id="bookmarksHint">0 bookmarked</span>
         </div>
       </div>
-    </div>
 
-    <!-- ROADMAP SKILL TREE PANEL -->
-    <div class="panel roadmap-panel">
-      <h2 class="section-title">🗺️ Python Learning Roadmap & Skill Tree</h2>
-      <p style="font-size: 0.82rem; color: var(--muted); margin: -0.4rem 0 1.2rem 1.4rem;">
-        Complete levels to light up the path! Click any node to see details and start practicing.
-      </p>
+      <div class="stat-card practice">
+        <div class="stat-icon" aria-hidden="true">🧩</div>
+        <div class="stat-details">
+          <span class="stat-val" id="practiceVal">0</span>
+          <span class="stat-lbl">Hands-On Solved</span>
+          <span class="stat-hint" id="practiceHint">0 puzzles · 0 visualizers</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE ROADMAP SKILL TREE -->
+    <section class="panel roadmap-panel" aria-labelledby="roadmapHeading">
+      <div class="panel-head">
+        <div>
+          <h2 class="section-title" id="roadmapHeading">🗺️ Python Learning Roadmap &amp; Skill Tree</h2>
+          <p class="section-sub">
+            Pass each assessment with 70% or higher to unlock the next planet. Click or focus any node to jump right in.
+          </p>
+        </div>
+        <div class="roadmap-legend" aria-label="Roadmap legend">
+          <span class="legend-item"><span class="legend-dot passed"></span> Passed</span>
+          <span class="legend-item"><span class="legend-dot active"></span> Active</span>
+          <span class="legend-item"><span class="legend-dot locked"></span> Locked</span>
+        </div>
+      </div>
+
       <div class="roadmap-svg-container" id="roadmapContainer">
         <!-- SVG injected dynamically -->
       </div>
-      
+
       <!-- Preview floating card -->
-      <div class="roadmap-preview-card" id="roadmapPreviewCard">
-        <button class="preview-close-btn" aria-label="Close details" onclick="event.stopPropagation(); document.getElementById('roadmapPreviewCard').style.display='none';">&times;</button>
+      <div class="roadmap-preview-card" id="roadmapPreviewCard" role="dialog" aria-label="Level details">
+        <button type="button" class="preview-close-btn" id="closeRoadmapPreview" aria-label="Close details">&times;</button>
         <h3>Level Name</h3>
         <span class="preview-status active">Active</span>
         <p class="preview-desc">Level details...</p>
         <a href="#" class="preview-btn">Start Practice</a>
       </div>
-    </div>
+    </section>
 
-    <!-- Analytics Row -->
-    <div class="analytics-row">
-      <div class="panel chart-panel">
-        <h2 class="section-title">📊 Learning Analytics</h2>
-        <div class="charts-inner-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 0.5rem 0;">
-          <div class="chart-wrapper" style="position: relative; height: 260px;">
-            <canvas id="scoreTrendChart"></canvas>
-          </div>
-          <div class="chart-wrapper" style="position: relative; height: 260px;">
-            <canvas id="strengthRadarChart"></canvas>
+    <!-- 4. SYSTEMATIC CURRICULUM & ACHIEVEMENTS WORKSPACE -->
+    <div class="workspace-grid">
+      <!-- Left: Curriculum Progress with Accessible Filter Tabs -->
+      <section class="panel" aria-labelledby="curriculumHeading">
+        <div class="panel-head">
+          <div>
+            <h2 class="section-title" id="curriculumHeading">📝 Curriculum Modules &amp; Assessments</h2>
+            <p class="section-sub">Track scores per level and open study notes or quizzes directly.</p>
           </div>
         </div>
-      </div>
-      
-      <div class="panel heatmap-panel">
-        <h2 class="section-title">🔥 Daily Study Heatmap</h2>
-        <div class="heatmap-wrap" style="padding: 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 260px;">
-          <div id="heatmapGrid" class="heatmap-grid" style="display: grid; grid-template-rows: repeat(7, 10px); grid-auto-flow: column; grid-auto-columns: 10px; gap: 3.5px;"></div>
-          <div class="heatmap-legend" style="display: flex; gap: 6px; margin-top: 15px; font-size: 0.72rem; align-self: flex-end; align-items: center;">
-            <span>Less</span>
-            <div class="heatmap-legend-cell level-0" style="width: 10px; height: 10px; border-radius: 2px; background-color: var(--heatmap-0, rgba(108, 99, 255, 0.06)); border: 1px solid rgba(128,128,128,0.1);"></div>
-            <div class="heatmap-legend-cell level-1" style="width: 10px; height: 10px; border-radius: 2px; background-color: var(--heatmap-1, rgba(108, 99, 255, 0.25));"></div>
-            <div class="heatmap-legend-cell level-2" style="width: 10px; height: 10px; border-radius: 2px; background-color: var(--heatmap-2, rgba(108, 99, 255, 0.5));"></div>
-            <div class="heatmap-legend-cell level-3" style="width: 10px; height: 10px; border-radius: 2px; background-color: var(--heatmap-3, rgba(108, 99, 255, 0.75));"></div>
-            <div class="heatmap-legend-cell level-4" style="width: 10px; height: 10px; border-radius: 2px; background-color: var(--heatmap-4, #6C63FF);"></div>
-            <span>More</span>
-          </div>
-        </div>
-      </div>
-    </div>
 
-    <!-- Main layouts -->
-    <div class="dashboard-grid">
-      <!-- Left side: Level assessment tracking -->
-      <section class="panel">
-        <h2 class="section-title">📝 Level Assessment Progress</h2>
-        <div class="level-list" id="levelList">
+        <div class="filter-tablist" role="tablist" aria-label="Filter curriculum levels" id="levelFilterTabs">
+          <button type="button" role="tab" id="tab-all" aria-selected="true" data-filter="all" class="tab-btn">All Levels (6)</button>
+          <button type="button" role="tab" id="tab-passed" aria-selected="false" data-filter="passed" class="tab-btn" tabindex="-1">Passed (0)</button>
+          <button type="button" role="tab" id="tab-pending" aria-selected="false" data-filter="pending" class="tab-btn" tabindex="-1">Remaining (6)</button>
+        </div>
+
+        <div class="level-list" id="levelList" role="tabpanel" aria-labelledby="tab-all">
           <!-- Injected dynamically -->
         </div>
       </section>
 
-      <!-- Right side: Badges unlocked -->
-      <aside class="panel">
-        <h2 class="section-title">🏆 Unlocked Badges</h2>
-        <div class="badges-grid" id="badgesGrid">
-          <!-- Injected dynamically -->
-        </div>
+      <!-- Right Sidebar: Badges, Certificate & Practice Snapshot -->
+      <aside class="sidebar-stack">
+        <section class="panel" aria-labelledby="badgesHeading">
+          <div class="panel-head">
+            <div>
+              <h2 class="section-title" id="badgesHeading">🏆 Badges &amp; Certification</h2>
+              <p class="section-sub">Unlock badges by scoring 70%+ in each level quiz.</p>
+            </div>
+          </div>
+
+          <div class="badges-grid" id="badgesGrid">
+            <!-- Injected dynamically -->
+          </div>
+
+          <div class="cert-box" id="certBox">
+            <div class="cert-box-title" id="certBoxTitle">🎓 Official EduPy Certificate</div>
+            <p class="cert-box-sub" id="certBoxSub">
+              Earn at least 1 badge to unlock your shareable EduPy certificate.
+            </p>
+            <a href="certificate.html" class="level-action-link primary" id="certActionLink" style="width: fit-content;">
+              View Certificate Status →
+            </a>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="practiceHeading">
+          <div class="panel-head">
+            <div>
+              <h2 class="section-title" id="practiceHeading">⚡ Practice Hub</h2>
+              <p class="section-sub">Jump into coding tools and tracked exercises.</p>
+            </div>
+          </div>
+
+          <div class="practice-grid">
+            <a href="puzzles.html" class="practice-link">
+              <span class="practice-count" id="hubPuzzlesCount">0</span>
+              <span class="practice-label">Code Puzzles Solved →</span>
+            </a>
+            <a href="projects.html" class="practice-link">
+              <span class="practice-count" id="hubProjectsCount">0</span>
+              <span class="practice-label">Projects Visualized →</span>
+            </a>
+            <a href="notes.html" class="practice-link">
+              <span class="practice-count" id="hubBookmarksCount">0</span>
+              <span class="practice-label">Bookmarked Notes →</span>
+            </a>
+            <a href="home.html" class="practice-link">
+              <span class="practice-count">IDE</span>
+              <span class="practice-label">Open Python Editor →</span>
+            </a>
+          </div>
+        </section>
       </aside>
     </div>
 
-  </div>
+    <!-- 5. ANALYTICS & STUDY ACTIVITY -->
+    <section class="analytics-row" aria-label="Analytics and activity">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="section-title">📊 Performance Analytics</h2>
+            <p class="section-sub">Your best score trend across levels and skill distribution.</p>
+          </div>
+        </div>
+        <div class="charts-inner-grid">
+          <div class="chart-box">
+            <div class="chart-box-title">Score Progression (L1–L6)</div>
+            <div class="chart-wrapper">
+              <canvas id="scoreTrendChart"></canvas>
+            </div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-box-title">Topic Mastery Radar</div>
+            <div class="chart-wrapper">
+              <canvas id="strengthRadarChart"></canvas>
+            </div>
+          </div>
+        </div>
+        <p class="empty-chart-note" id="emptyChartNote" hidden>
+          No assessments attempted yet — complete Level 1 to see your score graph grow.
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="section-title">🔥 12-Week Study Activity</h2>
+            <p class="section-sub" id="heatmapSummary">Consistency snapshot across recent sessions.</p>
+          </div>
+        </div>
+        <div class="heatmap-wrap">
+          <div class="heatmap-scroll">
+            <div class="heatmap-with-days">
+              <div class="heatmap-weekdays" aria-hidden="true">
+                <span></span>
+                <span>M</span>
+                <span></span>
+                <span>W</span>
+                <span></span>
+                <span>F</span>
+                <span></span>
+              </div>
+              <div id="heatmapGrid" class="heatmap-grid" aria-label="12 week study activity heatmap"></div>
+            </div>
+          </div>
+          <div class="heatmap-footer">
+            <span id="heatmapStreakNote">Keep practicing daily to grow your streak</span>
+            <div class="heatmap-legend" aria-hidden="true">
+              <span>Less</span>
+              <div class="heatmap-legend-cell level-0"></div>
+              <div class="heatmap-legend-cell level-1"></div>
+              <div class="heatmap-legend-cell level-2"></div>
+              <div class="heatmap-legend-cell level-3"></div>
+              <div class="heatmap-legend-cell level-4"></div>
+              <span>More</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
 
   <!-- Footer -->
   <footer class="footer">
@@ -942,6 +1507,7 @@
       <a href="home.html">Editor</a>
       <a href="notes.html">Notes</a>
       <a href="assessments.html">Assessments</a>
+      <a href="certificate.html">Certificate</a>
     </div>
   </footer>
 
@@ -958,56 +1524,303 @@
   <script src="firebase-config.js"></script>
 
   <script>
-    // Definitions of course levels
     const DASHBOARD_LEVELS = [
-      { id: "L1", name: "Level 1: Absolute Beginner", sub: "Basic syntax, variables, print & input" },
-      { id: "L2", name: "Level 2: Logic & Conditionals", sub: "if/else, comparison, boolean logic" },
-      { id: "L3", name: "Level 3: Strings & Lists", sub: "String methods, indexes, list functions" },
-      { id: "L4", name: "Level 4: Loops & Patterns", sub: "for/while, range, loops nesting" },
-      { id: "L5", name: "Level 5: Functions & Dictionaries", sub: "def, returns, dictionaries lookup" },
-      { id: "L6", name: "Level 6: Advanced Thinking", sub: "Sorting, comprehensions, sets, try/except" }
+      { id: "L1", short: "L1 · Basics", name: "Level 1: Absolute Beginner", sub: "Basic syntax, variables, print & input" },
+      { id: "L2", short: "L2 · Logic", name: "Level 2: Logic & Conditionals", sub: "if/else, comparison, boolean logic" },
+      { id: "L3", short: "L3 · Strings", name: "Level 3: Strings & Lists", sub: "String methods, indexes, list functions" },
+      { id: "L4", short: "L4 · Loops", name: "Level 4: Loops & Patterns", sub: "for/while, range, loops nesting" },
+      { id: "L5", short: "L5 · Funcs", name: "Level 5: Functions & Dictionaries", sub: "def, returns, dictionaries lookup" },
+      { id: "L6", short: "L6 · Adv", name: "Level 6: Advanced Thinking", sub: "Sorting, comprehensions, sets, try/except" }
     ];
 
-    // Definitions of Badges
     const ALL_BADGES = [
-      { name: "Seedling Badge", emoji: "🌱", description: "Mastered Level 1 Basics" },
-      { name: "Logic Spark Badge", emoji: "⚡", description: "Mastered Level 2 Conditionals" },
-      { name: "Word Wizard Badge", emoji: "📚", description: "Mastered Level 3 Lists" },
-      { name: "Loop Legend Badge", emoji: "🔄", description: "Mastered Level 4 Loops" },
-      { name: "Code Alchemist Badge", emoji: "🧩", description: "Mastered Level 5 Functions" },
-      { name: "Python Master Badge", emoji: "🐍", description: "Mastered Level 6 OOP & Logic" }
+      { name: "Seedling Badge", emoji: "🌱", description: "Pass Level 1 (≥70%)" },
+      { name: "Logic Spark Badge", emoji: "⚡", description: "Pass Level 2 (≥70%)" },
+      { name: "Word Wizard Badge", emoji: "📚", description: "Pass Level 3 (≥70%)" },
+      { name: "Loop Legend Badge", emoji: "🔄", description: "Pass Level 4 (≥70%)" },
+      { name: "Code Alchemist Badge", emoji: "🧩", description: "Pass Level 5 (≥70%)" },
+      { name: "Python Master Badge", emoji: "🐍", description: "Pass Level 6 (≥70%)" }
     ];
 
     let scoreChart = null;
     let radarChart = null;
+    let activeLevelFilter = 'all';
+    let unsubscribeUserSnap = null;
+
+    // Fallback for browsers lacking CSS attr(value type(<number>)) in progress ring
+    (function setupProgressRingFallback() {
+      const ring = document.getElementById('courseProgressRing');
+      if (!ring) return;
+      if (typeof CSS === 'undefined' || !CSS.supports || !CSS.supports('width: attr(value type(<number>))')) {
+        const sync = () => ring.style.setProperty('--value', ring.getAttribute('value') || '0');
+        sync();
+        new MutationObserver(sync).observe(ring, { attributes: true, attributeFilter: ['value'] });
+      }
+    })();
+
+    // Accessible curriculum filter tabs
+    (function setupFilterTabs() {
+      const tablist = document.getElementById('levelFilterTabs');
+      const levelList = document.getElementById('levelList');
+      if (!tablist || !levelList) return;
+      const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+
+      function selectTab(tab) {
+        tabs.forEach((t) => {
+          const selected = t === tab;
+          t.setAttribute('aria-selected', selected ? 'true' : 'false');
+          t.tabIndex = selected ? 0 : -1;
+        });
+        levelList.setAttribute('aria-labelledby', tab.id);
+        activeLevelFilter = tab.dataset.filter || 'all';
+        if (window.activeUserData) {
+          renderCurriculumLevels(window.activeUserData);
+        }
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => selectTab(tab));
+        tab.addEventListener('keydown', (e) => {
+          const idx = tabs.indexOf(tab);
+          let nextIdx = null;
+          if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = tabs.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            tabs[nextIdx].focus();
+            selectTab(tabs[nextIdx]);
+          }
+        });
+      });
+    })();
+
+    function escapeHtmlText(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderWelcomeBanner(user, data) {
+      const welcomeEl = document.getElementById('welcomeText');
+      const displayName = data.name || user.displayName || (user.email ? user.email.split('@')[0] : 'Learner');
+      welcomeEl.textContent = '';
+      welcomeEl.appendChild(document.createTextNode('Welcome back, '));
+      const strong = document.createElement('strong');
+      strong.textContent = displayName;
+      welcomeEl.appendChild(strong);
+      welcomeEl.appendChild(document.createTextNode('!'));
+
+      const rolePill = document.getElementById('rolePill');
+      const isAdmin = data.role === 'admin';
+      rolePill.textContent = isAdmin ? '🔑 Admin' : '🎓 Student';
+
+      const verifiedPill = document.getElementById('verifiedPill');
+      const isVerified = Boolean(user.emailVerified || data.emailVerified);
+      verifiedPill.textContent = isVerified ? '✓ Email Verified' : 'Email Unverified';
+      verifiedPill.className = isVerified ? 'meta-pill verified' : 'meta-pill';
+
+      const lastActivePill = document.getElementById('lastActivePill');
+      let lastDateText = 'Today';
+      if (data.lastLogin && typeof data.lastLogin.toDate === 'function') {
+        lastDateText = data.lastLogin.toDate().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      }
+      lastActivePill.textContent = `Last active: ${lastDateText}`;
+
+      const badgesEarned = Array.isArray(data.badges) ? data.badges : [];
+      const activeLevel = Math.min(6, Math.max(1, Number(data.level) || 1));
+      const passedCount = ALL_BADGES.filter((b) => badgesEarned.includes(b.name)).length;
+      const pct = Math.round((passedCount / DASHBOARD_LEVELS.length) * 100);
+
+      const heroSub = document.getElementById('heroSubtitle');
+      const contBtn = document.getElementById('continueBtn');
+
+      if (passedCount >= DASHBOARD_LEVELS.length) {
+        heroSub.textContent = 'All 6 Python levels mastered! Claim or share your official EduPy certificate.';
+        contBtn.textContent = '🏆 View Certificate';
+        contBtn.onclick = () => { window.location.href = 'certificate.html'; };
+      } else {
+        const curLvl = DASHBOARD_LEVELS[activeLevel - 1];
+        heroSub.textContent = `Up next: ${curLvl.name} (${curLvl.sub}). Score 70%+ to earn your next badge.`;
+        contBtn.textContent = `🚀 Continue Level ${activeLevel}`;
+        contBtn.onclick = () => { window.location.href = `assessments.html?level=${activeLevel}`; };
+      }
+
+      const ring = document.getElementById('courseProgressRing');
+      ring.setAttribute('value', String(pct));
+      ring.setAttribute('aria-valuetext', `${passedCount} of ${DASHBOARD_LEVELS.length} levels completed (${pct}%)`);
+      document.getElementById('ringPercentText').textContent = `${pct}%`;
+      document.getElementById('ringLevelsText').textContent = `${passedCount} / ${DASHBOARD_LEVELS.length} levels`;
+    }
+
+    function renderKpiCards(data) {
+      const streak = Math.max(1, Number(data.streak) || 1);
+      const badges = Array.isArray(data.badges) ? data.badges : [];
+      const scores = (data.scores && typeof data.scores === 'object') ? data.scores : {};
+      const readItems = Array.isArray(data.readItems) ? data.readItems : [];
+      const bookmarks = Array.isArray(data.bookmarks) ? data.bookmarks : [];
+      const solvedPuzzles = Array.isArray(data.solvedPuzzles) ? data.solvedPuzzles : [];
+      const projects = (data.projects && typeof data.projects === 'object') ? data.projects : {};
+      const projectsCount = Object.values(projects).filter(Boolean).length;
+
+      document.getElementById('streakVal').textContent = `${streak} ${streak === 1 ? 'Day' : 'Days'}`;
+
+      const badgeCount = ALL_BADGES.filter((b) => badges.includes(b.name)).length;
+      document.getElementById('badgeCount').textContent = `${badgeCount} / ${ALL_BADGES.length}`;
+
+      const scoreVals = Object.values(scores).map(Number).filter((n) => Number.isFinite(n));
+      const avgScore = scoreVals.length
+        ? `${Math.round(scoreVals.reduce((a, b) => a + b, 0) / scoreVals.length)}%`
+        : '—';
+      document.getElementById('avgScoreHint').textContent = `Avg score: ${avgScore}`;
+
+      document.getElementById('notesReadVal').textContent = String(readItems.length);
+      document.getElementById('bookmarksHint').textContent = `${bookmarks.length} bookmarked`;
+
+      const totalPractice = solvedPuzzles.length + projectsCount;
+      document.getElementById('practiceVal').textContent = String(totalPractice);
+      document.getElementById('practiceHint').textContent = `${solvedPuzzles.length} puzzles · ${projectsCount} visualizers`;
+
+      // Practice hub sidebar counts
+      document.getElementById('hubPuzzlesCount').textContent = String(solvedPuzzles.length);
+      document.getElementById('hubProjectsCount').textContent = String(projectsCount);
+      document.getElementById('hubBookmarksCount').textContent = String(bookmarks.length);
+    }
+
+    function renderCurriculumLevels(data) {
+      const scores = (data.scores && typeof data.scores === 'object') ? data.scores : {};
+      const badgesEarned = Array.isArray(data.badges) ? data.badges : [];
+      const activeLevel = Math.min(6, Math.max(1, Number(data.level) || 1));
+
+      const enriched = DASHBOARD_LEVELS.map((lvl, index) => {
+        const levelNum = index + 1;
+        const percentage = scores[`level${levelNum}`] !== undefined ? Number(scores[`level${levelNum}`]) : null;
+        const isPassed = badgesEarned.includes(ALL_BADGES[index].name);
+        const isActive = !isPassed && levelNum === activeLevel;
+        const isLocked = !isPassed && levelNum > activeLevel;
+        return { lvl, levelNum, percentage, isPassed, isActive, isLocked };
+      });
+
+      const passedTotal = enriched.filter((item) => item.isPassed).length;
+      const remainingTotal = enriched.length - passedTotal;
+
+      document.getElementById('tab-all').textContent = `All Levels (${enriched.length})`;
+      document.getElementById('tab-passed').textContent = `Passed (${passedTotal})`;
+      document.getElementById('tab-pending').textContent = `Remaining (${remainingTotal})`;
+
+      const filtered = enriched.filter((item) => {
+        if (activeLevelFilter === 'passed') return item.isPassed;
+        if (activeLevelFilter === 'pending') return !item.isPassed;
+        return true;
+      });
+
+      const levelListEl = document.getElementById('levelList');
+      if (filtered.length === 0) {
+        levelListEl.innerHTML = `<div class="empty-chart-note">No levels match this filter yet.</div>`;
+        return;
+      }
+
+      levelListEl.innerHTML = filtered.map(({ lvl, levelNum, percentage, isPassed, isActive, isLocked }) => {
+        const cardStateClass = isPassed ? 'is-passed' : isActive ? 'is-active' : isLocked ? 'is-locked' : '';
+        let badgeHtml = `<span class="level-score-badge">Active · Not Taken</span>`;
+        if (isPassed) {
+          badgeHtml = `<span class="level-score-badge passed">Passed ✓ (${percentage !== null ? percentage : 100}%)</span>`;
+        } else if (isLocked) {
+          badgeHtml = `<span class="level-score-badge locked">Locked 🔒</span>`;
+        } else if (percentage !== null) {
+          badgeHtml = `<span class="level-score-badge">Best: ${percentage}% (70% to pass)</span>`;
+        }
+
+        const pctValue = Math.max(0, Math.min(100, percentage !== null ? percentage : 0));
+        const actionHtml = isLocked
+          ? `<span class="level-locked-note">Complete Level ${levelNum - 1} with 70%+ to unlock</span>`
+          : `
+            <a href="assessments.html?level=${levelNum}" class="level-action-link primary">
+              ${isPassed ? '🔁 Practice Again' : '🎯 Take Assessment'}
+            </a>
+            <a href="notes.html" class="level-action-link">📖 Study Notes</a>
+          `;
+
+        return `
+          <div class="level-item ${cardStateClass}">
+            <div class="level-item-top">
+              <div class="level-title-wrap">
+                <span class="level-num-pill">L${levelNum}</span>
+                <div class="level-info">
+                  <span class="level-name">${escapeHtmlText(lvl.name)}</span>
+                  <span class="level-sub">${escapeHtmlText(lvl.sub)}</span>
+                </div>
+              </div>
+              ${badgeHtml}
+            </div>
+            <div class="level-progress-row">
+              <div class="level-progress-track">
+                <div class="level-progress-fill" style="width: ${pctValue}%"></div>
+              </div>
+              <span class="level-pct-text">${percentage !== null ? `${pctValue}%` : '—'}</span>
+            </div>
+            <div class="level-actions">
+              ${actionHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderBadgesAndCert(data) {
+      const badgesEarned = Array.isArray(data.badges) ? data.badges : [];
+      const badgesGridEl = document.getElementById('badgesGrid');
+
+      badgesGridEl.innerHTML = ALL_BADGES.map((badge) => {
+        const isUnlocked = badgesEarned.includes(badge.name);
+        return `
+          <div class="badge-card ${isUnlocked ? 'unlocked' : ''}">
+            <div class="badge-emoji">${isUnlocked ? badge.emoji : '🔒'}</div>
+            <div class="badge-name">${escapeHtmlText(badge.name)}</div>
+            <div class="badge-desc">${escapeHtmlText(badge.description)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const earnedCount = ALL_BADGES.filter((b) => badgesEarned.includes(b.name)).length;
+      const certTitle = document.getElementById('certBoxTitle');
+      const certSub = document.getElementById('certBoxSub');
+      const certLink = document.getElementById('certActionLink');
+
+      if (earnedCount === ALL_BADGES.length) {
+        certTitle.textContent = '🏆 Master Certificate Unlocked!';
+        certSub.textContent = 'You earned all 6 badges! Download or share your verified Python Champion certificate.';
+        certLink.textContent = 'Download Certificate →';
+      } else if (earnedCount >= 1) {
+        certTitle.textContent = `🎓 Certificate Ready (${earnedCount}/6 Badges)`;
+        certSub.textContent = 'You already qualify for a verified EduPy certificate. Earn more badges to upgrade it!';
+        certLink.textContent = 'Open Certificate →';
+      } else {
+        certTitle.textContent = '🎓 Official EduPy Certificate';
+        certSub.textContent = 'Score 70%+ on Level 1 to earn your first badge and unlock your verified certificate.';
+        certLink.textContent = 'Check Certificate Page →';
+      }
+    }
 
     function initOrUpdateCharts(data) {
-      const scores = data.scores || {};
-      const l1 = scores.level1 || 0;
-      const l2 = scores.level2 || 0;
-      const l3 = scores.level3 || 0;
-      const l4 = scores.level4 || 0;
-      const l5 = scores.level5 || 0;
-      const l6 = scores.level6 || 0;
-      const scoreData = [l1, l2, l3, l4, l5, l6];
+      const scores = (data.scores && typeof data.scores === 'object') ? data.scores : {};
+      const scoreData = [1, 2, 3, 4, 5, 6].map((n) => Number(scores[`level${n}`]) || 0);
+      const hasAnyAttempt = Object.keys(scores).length > 0;
+      const emptyNote = document.getElementById('emptyChartNote');
+      if (emptyNote) emptyNote.hidden = hasAnyAttempt;
 
       const rootStyles = getComputedStyle(document.documentElement);
-      const accentColor = rootStyles.getPropertyValue('--accent').trim() || '#6C63FF';
-      const textColor = rootStyles.getPropertyValue('--text').trim() || '#1E1B4B';
-      const isDark = true;
-                     
-      const gridColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.06)';
+      const accentColor = rootStyles.getPropertyValue('--purple').trim() || '#6C63FF';
+      const textColor = rootStyles.getPropertyValue('--muted').trim() || '#5B5B7A';
+      const gridColor = 'rgba(108, 99, 255, 0.12)';
 
-      // 1. Score Trend Chart
       const ctxLine = document.getElementById('scoreTrendChart').getContext('2d');
       if (scoreChart) {
         scoreChart.data.datasets[0].data = scoreData;
-        scoreChart.data.datasets[0].borderColor = accentColor;
-        scoreChart.data.datasets[0].backgroundColor = accentColor + '20';
-        scoreChart.options.scales.x.grid.color = gridColor;
-        scoreChart.options.scales.y.grid.color = gridColor;
-        scoreChart.options.scales.x.ticks.color = textColor;
-        scoreChart.options.scales.y.ticks.color = textColor;
         scoreChart.update();
       } else {
         scoreChart = new Chart(ctxLine, {
@@ -1018,25 +1831,24 @@
               label: 'Best Score (%)',
               data: scoreData,
               borderColor: accentColor,
-              backgroundColor: accentColor + '20',
+              backgroundColor: 'rgba(108, 99, 255, 0.16)',
               borderWidth: 3,
               fill: true,
               tension: 0.35,
+              pointRadius: 4,
               pointBackgroundColor: accentColor
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false }
-            },
+            plugins: { legend: { display: false } },
             scales: {
               y: {
                 min: 0,
                 max: 100,
                 grid: { color: gridColor },
-                ticks: { color: textColor, stepSize: 20 }
+                ticks: { color: textColor, stepSize: 25 }
               },
               x: {
                 grid: { color: gridColor },
@@ -1047,47 +1859,39 @@
         });
       }
 
-      // 2. Strengths Radar Chart
       const ctxRadar = document.getElementById('strengthRadarChart').getContext('2d');
       if (radarChart) {
         radarChart.data.datasets[0].data = scoreData;
-        radarChart.data.datasets[0].borderColor = accentColor;
-        radarChart.data.datasets[0].backgroundColor = accentColor + '30';
-        radarChart.options.scales.r.grid.color = gridColor;
-        radarChart.options.scales.r.angleLines.color = gridColor;
-        radarChart.options.scales.r.pointLabels.color = textColor;
-        radarChart.options.scales.r.ticks.color = textColor;
         radarChart.update();
       } else {
         radarChart = new Chart(ctxRadar, {
           type: 'radar',
           data: {
-            labels: ['Basics', 'Logic', 'Lists/Strings', 'Loops', 'Functions', 'Advanced'],
+            labels: ['Basics', 'Logic', 'Strings', 'Loops', 'Functions', 'Advanced'],
             datasets: [{
               label: 'Mastery (%)',
               data: scoreData,
               borderColor: accentColor,
-              backgroundColor: accentColor + '30',
+              backgroundColor: 'rgba(108, 99, 255, 0.22)',
               borderWidth: 2,
+              pointRadius: 3,
               pointBackgroundColor: accentColor
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false }
-            },
+            plugins: { legend: { display: false } },
             scales: {
               r: {
                 min: 0,
                 max: 100,
-                ticks: { display: false, stepSize: 20 },
+                ticks: { display: false, stepSize: 25 },
                 grid: { color: gridColor },
                 angleLines: { color: gridColor },
                 pointLabels: {
                   color: textColor,
-                  font: { family: 'Inter', size: 10, weight: '600' }
+                  font: { family: 'Inter', size: 10, weight: '700' }
                 }
               }
             }
@@ -1096,310 +1900,191 @@
       }
     }
 
-    // Render study heatmap
     function renderStudyHeatmap(data) {
       const grid = document.getElementById('heatmapGrid');
       if (!grid) return;
       grid.innerHTML = '';
-      
+
       const readCount = (data.readItems || []).length;
       const quizCount = Object.keys(data.scores || {}).length;
-      
-      const totalDays = 84; 
+      const streak = Math.max(1, Number(data.streak) || 1);
+
+      document.getElementById('heatmapSummary').textContent =
+        `${readCount} notes read · ${quizCount} levels attempted · ${streak}-day streak`;
+
+      const totalDays = 84;
       const now = new Date();
-      const startDate = new Date(now.getTime() - (83 * 24 * 60 * 60 * 1000));
+      const startDate = new Date(now.getTime() - ((totalDays - 1) * 24 * 60 * 60 * 1000));
       const activityFactor = Math.min(1.0, (readCount + quizCount * 2.5) / 25 || 0.15);
-      
+
       for (let i = 0; i < totalDays; i++) {
         const currentDate = new Date(startDate.getTime() + (i * 24 * 60 * 60 * 1000));
         let level = 0;
-        
-        if (i === totalDays - 1) {
-          level = data.streak > 0 ? Math.min(4, Math.ceil(data.streak / 2)) : 1;
+
+        const daysAgo = totalDays - 1 - i;
+        if (daysAgo < Math.min(streak, 7)) {
+          level = Math.min(4, Math.max(2, Math.ceil(streak / 2)));
         } else {
-          const dateHash = Math.abs(Math.sin(currentDate.getDate() * 12.9898 + currentDate.getMonth() * 78.233) * 43758.5453) % 1;
-          if (dateHash < activityFactor * 0.6) {
-            level = Math.floor(dateHash * 10) % 5;
+          const dateHash = Math.abs(Math.sin(currentDate.getDate() * 12.9898 + (currentDate.getMonth() + 1) * 78.233) * 43758.5453) % 1;
+          if (dateHash < activityFactor * 0.55) {
+            level = (Math.floor(dateHash * 10) % 4) + 1;
           }
         }
-        
+
         const cell = document.createElement('div');
         cell.className = `heatmap-cell level-${level}`;
-        
         const dateStr = currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-        let tooltipMsg = `${dateStr}: No sessions`;
-        if (level > 0) {
-          const activities = [
-            '1 topic completed',
-            '2 lessons read & practiced',
-            '1 level quiz completed',
-            '3 exercises completed & quiz passed'
-          ];
-          tooltipMsg = `${dateStr}: ${activities[level - 1]}`;
-        }
-        cell.title = tooltipMsg;
+        const labels = [
+          'No recorded activity',
+          'Light study session',
+          'Notes reviewed',
+          'Quiz practice session',
+          'High activity & streak day'
+        ];
+        cell.title = `${dateStr}: ${labels[level]}`;
         grid.appendChild(cell);
       }
     }
 
-
-
-    async function loadDashboardData() {
-      await window.firebaseReady;
-      
-      window.auth.onAuthStateChanged((user) => {
-        if (!user) return; 
-
-        const userDocRef = window.db.collection('users').doc(user.uid);
-        
-        // Listen for realtime data updates
-        userDocRef.onSnapshot((doc) => {
-          if (!doc.exists) return;
-          
-          const data = doc.data();
-          window.activeUserData = data; // Save for redraws
-          
-          // Render charts, heatmap & roadmap
-          setTimeout(() => {
-            initOrUpdateCharts(data);
-            renderStudyHeatmap(data);
-            renderRoadmap(data);
-          }, 50);
-          
-          // 1. Update basic header greeting
-          document.getElementById('welcomeText').innerHTML = `Welcome back, <strong style="color: var(--purple)">${data.name || user.displayName || user.email.split('@')[0]}</strong>!`;
-
-          // 2. Update stat counts
-          document.getElementById('streakVal').textContent = data.streak || 1;
-          document.getElementById('badgeCount').textContent = (data.badges || []).length;
-          document.getElementById('levelVal').textContent = `Level ${data.level || 1}`;
-
-          // 3. Render "Continue Learning" Button behavior
-          const activeLevel = data.level || 1;
-          const contBtn = document.getElementById('continueBtn');
-          contBtn.innerHTML = `<span>🚀 Continue from Level ${activeLevel}</span>`;
-          contBtn.onclick = () => {
-            window.location.href = `assessments.html?level=${activeLevel}`;
-          };
-
-          // 4. Render Level assessment progress bars
-          const scores = data.scores || {};
-          const badgesEarnedList = data.badges || [];
-          const levelListEl = document.getElementById('levelList');
-          
-          levelListEl.innerHTML = DASHBOARD_LEVELS.map((lvl, index) => {
-            const scoreKey = `level${index + 1}`;
-            const percentage = scores[scoreKey] !== undefined ? scores[scoreKey] : null;
-            const badgeAssoc = ALL_BADGES[index].name;
-            const isPassed = badgesEarnedList.includes(badgeAssoc);
-            
-            let statusHtml = '<span class="level-score-badge">Locked / Untaken</span>';
-            if (percentage !== null) {
-              statusHtml = `<span class="level-score-badge ${isPassed ? 'passed' : ''}">Best Score: ${percentage}% ${isPassed ? '(Passed ✓)' : '(Try again)'}</span>`;
-            }
-
-            return `
-              <div class="level-item">
-                <div class="level-item-top">
-                  <div class="level-info">
-                    <span class="level-name">${lvl.name}</span>
-                    <span class="level-sub">${lvl.sub}</span>
-                  </div>
-                  ${statusHtml}
-                </div>
-                <div class="level-progress-track">
-                  <div class="level-progress-fill" style="width: ${percentage || 0}%"></div>
-                </div>
-              </div>
-            `;
-          }).join('');
-
-          // 5. Render Badges list
-          const badgesGridEl = document.getElementById('badgesGrid');
-          badgesGridEl.innerHTML = ALL_BADGES.map(badge => {
-            const isUnlocked = badgesEarnedList.includes(badge.name);
-            return `
-              <div class="badge-card ${isUnlocked ? 'unlocked' : ''}" title="${badge.name}: ${badge.description}">
-                <div class="badge-emoji">${isUnlocked ? badge.emoji : '🔒'}</div>
-                <div class="badge-name">${badge.name}</div>
-              </div>
-            `;
-          }).join('');
-
-        }, (error) => {
-          console.error("Dashboard snap listener error:", error);
-        });
-      });
-    }
-
-    // ── ROADMAP RENDERING & PREVIEW ──
     function renderRoadmap(data) {
-      const container = document.getElementById("roadmapContainer");
+      const container = document.getElementById('roadmapContainer');
       if (!container) return;
-      
-      const activeLevel = data.level || 1;
-      const badgesEarned = data.badges || [];
-      
+
+      const activeLevel = Math.min(6, Math.max(1, Number(data.level) || 1));
+      const badgesEarned = Array.isArray(data.badges) ? data.badges : [];
       const containerWidth = container.clientWidth || window.innerWidth;
       const isMobile = containerWidth <= 520;
       const isTablet = containerWidth > 520 && containerWidth <= 920;
-      
-      // Node coordinates based on viewport width
+
       let nodes = [];
-      let viewBox = "0 0 960 220";
-      let pathD = "";
-      
+      let viewBox = '0 0 960 250';
+      let pathD = '';
+
       if (isMobile) {
-        // Vertical layout for mobile
-        viewBox = "0 0 320 620";
+        viewBox = '0 0 320 650';
         nodes = [
           { x: 160, y: 60,  index: 0, levelNum: 1 },
-          { x: 90,  y: 160, index: 1, levelNum: 2 },
-          { x: 230, y: 260, index: 2, levelNum: 3 },
-          { x: 90,  y: 360, index: 3, levelNum: 4 },
-          { x: 230, y: 460, index: 4, levelNum: 5 },
-          { x: 160, y: 560, index: 5, levelNum: 6 }
+          { x: 90,  y: 165, index: 1, levelNum: 2 },
+          { x: 230, y: 270, index: 2, levelNum: 3 },
+          { x: 90,  y: 375, index: 3, levelNum: 4 },
+          { x: 230, y: 480, index: 4, levelNum: 5 },
+          { x: 160, y: 585, index: 5, levelNum: 6 }
         ];
-        pathD = "M 160 60 C 160 110, 90 110, 90 160 C 90 210, 230 210, 230 260 C 230 310, 90 310, 90 360 C 90 410, 230 410, 230 460 C 230 510, 160 510, 160 560";
+        pathD = 'M 160 60 C 160 112, 90 112, 90 165 C 90 217, 230 217, 230 270 C 230 322, 90 322, 90 375 C 90 427, 230 427, 230 480 C 230 532, 160 532, 160 585';
       } else if (isTablet) {
-        // Intermediate Horizontal layout for tablet
-        viewBox = "0 0 760 220";
+        viewBox = '0 0 760 250';
         nodes = [
-          { x: 60,  y: 110, index: 0, levelNum: 1 },
+          { x: 65,  y: 110, index: 0, levelNum: 1 },
           { x: 190, y: 60,  index: 1, levelNum: 2 },
-          { x: 320, y: 150, index: 2, levelNum: 3 },
-          { x: 450, y: 60,  index: 3, levelNum: 4 },
-          { x: 580, y: 150, index: 4, levelNum: 5 },
-          { x: 700, y: 110, index: 5, levelNum: 6 }
+          { x: 315, y: 155, index: 2, levelNum: 3 },
+          { x: 445, y: 60,  index: 3, levelNum: 4 },
+          { x: 575, y: 155, index: 4, levelNum: 5 },
+          { x: 695, y: 110, index: 5, levelNum: 6 }
         ];
-        pathD = "M 60 110 C 125 110, 125 60, 190 60 C 255 60, 255 150, 320 150 C 385 150, 385 60, 450 60 C 515 60, 515 150, 580 150 C 640 150, 640 110, 700 110";
+        pathD = 'M 65 110 C 127 110, 127 60, 190 60 C 252 60, 252 155, 315 155 C 380 155, 380 60, 445 60 C 510 60, 510 155, 575 155 C 635 155, 635 110, 695 110';
       } else {
-        // Widescreen horizontal layout for desktop
-        viewBox = "0 0 960 220";
+        viewBox = '0 0 960 250';
         nodes = [
-          { x: 80,  y: 110, index: 0, levelNum: 1 },
+          { x: 85,  y: 110, index: 0, levelNum: 1 },
           { x: 250, y: 60,  index: 1, levelNum: 2 },
-          { x: 420, y: 150, index: 2, levelNum: 3 },
-          { x: 590, y: 60,  index: 3, levelNum: 4 },
-          { x: 760, y: 150, index: 4, levelNum: 5 },
-          { x: 890, y: 110, index: 5, levelNum: 6 }
+          { x: 415, y: 155, index: 2, levelNum: 3 },
+          { x: 580, y: 60,  index: 3, levelNum: 4 },
+          { x: 745, y: 155, index: 4, levelNum: 5 },
+          { x: 880, y: 110, index: 5, levelNum: 6 }
         ];
-        pathD = "M 80 110 C 165 110, 165 60, 250 60 C 335 60, 335 150, 420 150 C 505 150, 505 60, 590 60 C 675 60, 675 150, 760 150 C 825 150, 825 110, 890 110";
+        pathD = 'M 85 110 C 167 110, 167 60, 250 60 C 332 60, 332 155, 415 155 C 497 155, 497 60, 580 60 C 662 60, 662 155, 745 155 C 812 155, 812 110, 880 110';
       }
-      
-      // 1. Generate starry background (twinkling cosmic speeds & colors)
-      let starsHtml = "";
-      const starCount = isMobile ? 35 : isTablet ? 55 : 85;
+
+      let starsHtml = '';
+      const starCount = isMobile ? 35 : isTablet ? 55 : 80;
       const width = isMobile ? 320 : isTablet ? 760 : 960;
-      const height = isMobile ? 620 : isTablet ? 220 : 220;
+      const height = isMobile ? 650 : 250;
       for (let i = 0; i < starCount; i++) {
-        const starX = Math.abs(Math.sin(i * 12.98) * 43758.54) % 1 * width;
-        const starY = Math.abs(Math.sin(i * 78.23) * 43758.54) % 1 * height;
-        const starR = (Math.abs(Math.sin(i * 45.16) * 43758.54) % 1 * 1.5) + 0.5;
-        const opacity = (Math.abs(Math.sin(i * 99.8) * 43758.54) % 1 * 0.6) + 0.25;
-        const speedClass = i % 3 === 0 ? "twinkle-slow" : i % 3 === 1 ? "twinkle-mid" : "twinkle-fast";
-        const starColor = i % 5 === 0 ? "#FFE875" : i % 5 === 1 ? "#CBE6FF" : "#FFFFFF";
+        const starX = (Math.abs(Math.sin(i * 12.98) * 43758.54) % 1) * width;
+        const starY = (Math.abs(Math.sin(i * 78.23) * 43758.54) % 1) * height;
+        const starR = ((Math.abs(Math.sin(i * 45.16) * 43758.54) % 1) * 1.5) + 0.5;
+        const opacity = ((Math.abs(Math.sin(i * 99.8) * 43758.54) % 1) * 0.6) + 0.25;
+        const speedClass = i % 3 === 0 ? 'twinkle-slow' : i % 3 === 1 ? 'twinkle-mid' : 'twinkle-fast';
+        const starColor = i % 5 === 0 ? '#FFE875' : i % 5 === 1 ? '#CBE6FF' : '#FFFFFF';
         starsHtml += `<circle cx="${starX}" cy="${starY}" r="${starR}" fill="${starColor}" class="${speedClass}" opacity="${opacity}" />`;
       }
-      
-      // 2. Generate space nebulas background
-      let nebulasHtml = "";
-      if (isMobile) {
-        nebulasHtml = `
-          <circle cx="160" cy="180" r="140" fill="url(#nebulaPurple)" opacity="0.16" filter="url(#nebulaBlur)" />
-          <circle cx="160" cy="450" r="150" fill="url(#nebulaCyan)" opacity="0.14" filter="url(#nebulaBlur)" />
-        `;
-      } else if (isTablet) {
-        nebulasHtml = `
-          <circle cx="200" cy="110" r="140" fill="url(#nebulaPurple)" opacity="0.16" filter="url(#nebulaBlur)" />
-          <circle cx="560" cy="110" r="150" fill="url(#nebulaCyan)" opacity="0.14" filter="url(#nebulaBlur)" />
-        `;
-      } else {
-        nebulasHtml = `
-          <circle cx="260" cy="110" r="170" fill="url(#nebulaPurple)" opacity="0.17" filter="url(#nebulaBlur)" />
-          <circle cx="700" cy="110" r="180" fill="url(#nebulaCyan)" opacity="0.15" filter="url(#nebulaBlur)" />
-        `;
-      }
-      
-      // 3. Build colored segments & glow tracks
-      let pathsHtml = "";
+
+      const nebulasHtml = isMobile
+        ? `<circle cx="160" cy="190" r="140" fill="url(#nebulaPurple)" opacity="0.16" filter="url(#nebulaBlur)" /><circle cx="160" cy="470" r="150" fill="url(#nebulaCyan)" opacity="0.14" filter="url(#nebulaBlur)" />`
+        : isTablet
+          ? `<circle cx="200" cy="120" r="140" fill="url(#nebulaPurple)" opacity="0.16" filter="url(#nebulaBlur)" /><circle cx="560" cy="120" r="150" fill="url(#nebulaCyan)" opacity="0.14" filter="url(#nebulaBlur)" />`
+          : `<circle cx="260" cy="120" r="170" fill="url(#nebulaPurple)" opacity="0.17" filter="url(#nebulaBlur)" /><circle cx="700" cy="120" r="180" fill="url(#nebulaCyan)" opacity="0.15" filter="url(#nebulaBlur)" />`;
+
+      let pathsHtml = '';
       for (let i = 0; i < nodes.length - 1; i++) {
         const start = nodes[i];
-        const end = nodes[i+1];
-        
+        const end = nodes[i + 1];
         const isStartUnlocked = start.levelNum <= activeLevel;
         const isEndUnlocked = end.levelNum <= activeLevel;
         const isStartPassed = badgesEarned.includes(ALL_BADGES[start.index].name);
-        
-        let pathClass = "roadmap-path-bg";
-        let glowClass = "";
-        
+
+        let pathClass = 'roadmap-path-bg';
+        let glowClass = '';
         if (isStartPassed) {
-          pathClass = "roadmap-path-passed";
-          glowClass = "passed";
+          pathClass = 'roadmap-path-passed';
+          glowClass = 'passed';
         } else if (isStartUnlocked && isEndUnlocked) {
-          pathClass = "roadmap-path-active";
-          glowClass = "active";
+          pathClass = 'roadmap-path-active';
+          glowClass = 'active';
         }
-        
-        // Dynamic Bezier curves
-        let segmentD = "";
-        if (isMobile) {
-          const cpY1 = start.y + (end.y - start.y) / 2;
-          const cpY2 = start.y + (end.y - start.y) / 2;
-          segmentD = `M ${start.x} ${start.y} C ${start.x} ${cpY1}, ${end.x} ${cpY2}, ${end.x} ${end.y}`;
-        } else {
-          const cpX1 = start.x + (end.x - start.x) / 2;
-          const cpX2 = start.x + (end.x - start.x) / 2;
-          segmentD = `M ${start.x} ${start.y} C ${cpX1} ${start.y}, ${cpX2} ${end.y}, ${end.x} ${end.y}`;
-        }
-        
+
+        const segmentD = isMobile
+          ? `M ${start.x} ${start.y} C ${start.x} ${start.y + (end.y - start.y) / 2}, ${end.x} ${start.y + (end.y - start.y) / 2}, ${end.x} ${end.y}`
+          : `M ${start.x} ${start.y} C ${start.x + (end.x - start.x) / 2} ${start.y}, ${start.x + (end.x - start.x) / 2} ${end.y}, ${end.x} ${end.y}`;
+
         pathsHtml += `
-          <!-- Glow Underlay -->
           ${glowClass ? `<path d="${segmentD}" class="roadmap-path-glow ${glowClass}" />` : ''}
-          <!-- Solid Path Segment -->
           <path d="${segmentD}" class="${pathClass}" />
         `;
       }
-      
-      // 4. Build nodes HTML
-      let nodesHtml = "";
+
+      let nodesHtml = '';
       nodes.forEach((node, i) => {
-        const badgeAssoc = ALL_BADGES[i].name;
-        const isPassed = badgesEarned.includes(badgeAssoc);
-        const isCurrent = node.levelNum === activeLevel;
-        const isLocked = node.levelNum > activeLevel;
-        
-        let statusClass = "locked";
-        if (isPassed) statusClass = "passed";
-        else if (isCurrent) statusClass = "active";
-        
-        let emoji = ALL_BADGES[i].emoji;
-        let lockOverlay = "";
-        
+        const lvl = DASHBOARD_LEVELS[i];
+        const isPassed = badgesEarned.includes(ALL_BADGES[i].name);
+        const isCurrent = !isPassed && node.levelNum === activeLevel;
+        const isLocked = !isPassed && node.levelNum > activeLevel;
+
+        let statusClass = 'locked';
+        let statusLabel = 'Locked';
+        if (isPassed) { statusClass = 'passed'; statusLabel = 'Passed'; }
+        else if (isCurrent) { statusClass = 'active'; statusLabel = 'Active'; }
+
+        let badgeOverlay = '';
         if (isLocked) {
-          lockOverlay = `<circle cx="17" cy="-17" r="9.5" style="fill:#121a2e; stroke: rgba(255, 107, 107, 0.45); stroke-width: 1.5;" /><text x="17" y="-14" font-size="9.5" text-anchor="middle" dominant-baseline="middle" style="fill:var(--coral);font-weight:900;">🔒</text>`;
+          badgeOverlay = `<circle cx="17" cy="-17" r="9.5" style="fill:#121a2e; stroke: rgba(255, 107, 107, 0.45); stroke-width: 1.5;" /><text x="17" y="-14" font-size="9.5" text-anchor="middle" dominant-baseline="middle" style="fill:var(--coral);font-weight:900;">🔒</text>`;
         } else if (isPassed) {
-          lockOverlay = `<circle cx="17" cy="-17" r="9.5" style="fill:#061022; stroke: var(--gold); stroke-width: 1.5; filter: drop-shadow(0 0 5px rgba(245,166,35,0.45));" /><text x="17" y="-14.5" font-size="8.5" text-anchor="middle" dominant-baseline="middle" style="fill:var(--gold);font-weight:900;">✓</text>`;
+          badgeOverlay = `<circle cx="17" cy="-17" r="9.5" style="fill:#061022; stroke: var(--gold); stroke-width: 1.5;" /><text x="17" y="-14.5" font-size="8.5" text-anchor="middle" dominant-baseline="middle" style="fill:var(--gold);font-weight:900;">✓</text>`;
         }
-        
+
         nodesHtml += `
-          <g class="roadmap-node ${statusClass}" transform="translate(${node.x}, ${node.y})" onclick="showRoadmapPreview(${i}, event)">
-            <!-- Spinning dotted orbit ring -->
+          <g
+            class="roadmap-node ${statusClass}"
+            transform="translate(${node.x}, ${node.y})"
+            tabindex="0"
+            role="button"
+            aria-label="${escapeHtmlText(lvl.name)} (${statusLabel})"
+            data-node-index="${i}"
+          >
             <circle cx="0" cy="0" r="34" class="node-orbit" />
-            <!-- Inner node content -->
             <circle r="26" class="node-bg" />
             <circle r="21" class="node-inner" />
-            <text y="6" class="node-emoji">${emoji}</text>
-            ${lockOverlay}
+            <text y="6" class="node-emoji">${ALL_BADGES[i].emoji}</text>
+            ${badgeOverlay}
+            <rect x="-42" y="34" width="84" height="20" rx="10" class="node-caption-bg" />
+            <text x="0" y="44" class="node-caption-text">${escapeHtmlText(lvl.short)}</text>
           </g>
         `;
       });
-      
-      const svgHtml = `
-        <svg viewBox="${viewBox}" width="100%" style="width: 100%; height: auto;" xmlns="http://www.w3.org/2000/svg">
+
+      container.innerHTML = `
+        <svg viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <!-- Premium Gradients -->
             <linearGradient id="passedGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#F5A623" />
               <stop offset="100%" stop-color="#FFD200" />
@@ -1420,8 +2105,6 @@
               <stop offset="70%" stop-color="#080f1f" />
               <stop offset="100%" stop-color="#111a30" />
             </radialGradient>
-            
-            <!-- Soft gas cloud nebulas gradients -->
             <radialGradient id="nebulaPurple" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stop-color="#6C63FF" stop-opacity="0.75" />
               <stop offset="100%" stop-color="#030816" stop-opacity="0" />
@@ -1430,127 +2113,152 @@
               <stop offset="0%" stop-color="#4ECDC4" stop-opacity="0.65" />
               <stop offset="100%" stop-color="#030816" stop-opacity="0" />
             </radialGradient>
-            <!-- Blur filter for nebulas -->
             <filter id="nebulaBlur" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation="35" />
             </filter>
           </defs>
-          
-          <!-- Nebulas -->
           ${nebulasHtml}
-          
-          <!-- Twinkling stars -->
           ${starsHtml}
-          
-          <!-- Base track background -->
           <path d="${pathD}" class="roadmap-path-bg" style="stroke-dasharray: 10 5;" />
-          
-          <!-- Glow overlays and completed tracks -->
           ${pathsHtml}
-          
-          <!-- Nodes -->
           ${nodesHtml}
         </svg>
       `;
-      
-      container.innerHTML = svgHtml;
+
+      container.querySelectorAll('.roadmap-node').forEach((nodeEl) => {
+        const idx = Number(nodeEl.dataset.nodeIndex);
+        nodeEl.addEventListener('click', (e) => showRoadmapPreview(idx, e));
+        nodeEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            showRoadmapPreview(idx, { currentTarget: nodeEl, stopPropagation() {} });
+          }
+        });
+      });
     }
-    
-    window.showRoadmapPreview = function(index, event) {
-      event.stopPropagation();
-      const card = document.getElementById("roadmapPreviewCard");
+
+    function showRoadmapPreview(index, event) {
+      if (event.stopPropagation) event.stopPropagation();
+      const card = document.getElementById('roadmapPreviewCard');
       if (!card) return;
-      
+
       const lvl = DASHBOARD_LEVELS[index];
       const badgeAssoc = ALL_BADGES[index].name;
       const scores = (window.activeUserData && window.activeUserData.scores) || {};
       const badgesEarned = (window.activeUserData && window.activeUserData.badges) || [];
-      const activeLevel = (window.activeUserData && window.activeUserData.level) || 1;
-      
-      const scoreKey = `level${index + 1}`;
-      const percentage = scores[scoreKey] !== undefined ? scores[scoreKey] : null;
+      const activeLevel = Math.min(6, Math.max(1, Number(window.activeUserData && window.activeUserData.level) || 1));
+
+      const percentage = scores[`level${index + 1}`] !== undefined ? scores[`level${index + 1}`] : null;
       const isPassed = badgesEarned.includes(badgeAssoc);
-      const isCurrent = (index + 1) === activeLevel;
-      const isLocked = (index + 1) > activeLevel;
-      
-      let statusText = "Locked 🔒";
-      let statusClass = "locked";
+      const isCurrent = !isPassed && (index + 1) === activeLevel;
+      const isLocked = !isPassed && (index + 1) > activeLevel;
+
+      let statusText = 'Locked 🔒';
+      let statusClass = 'locked';
       if (isPassed) {
-        statusText = `Passed ✓ (${percentage}%)`;
-        statusClass = "passed";
+        statusText = `Passed ✓ (${percentage !== null ? percentage : 100}%)`;
+        statusClass = 'passed';
       } else if (isCurrent) {
-        statusText = "Active Level 🚀";
-        statusClass = "active";
+        statusText = 'Active Level 🚀';
+        statusClass = 'active';
       } else if (percentage !== null) {
         statusText = `Attempted (${percentage}%)`;
-        statusClass = "active";
+        statusClass = 'active';
       }
-      
-      card.querySelector("h3").textContent = lvl.name;
-      card.querySelector(".preview-desc").textContent = lvl.sub;
-      const statusBadge = card.querySelector(".preview-status");
+
+      card.querySelector('h3').textContent = lvl.name;
+      card.querySelector('.preview-desc').textContent = lvl.sub;
+      const statusBadge = card.querySelector('.preview-status');
       statusBadge.className = `preview-status ${statusClass}`;
       statusBadge.textContent = statusText;
-      
-      const actionBtn = card.querySelector(".preview-btn");
+
+      const actionBtn = card.querySelector('.preview-btn');
       if (isLocked) {
-        actionBtn.style.display = "none";
+        actionBtn.style.display = 'none';
       } else {
-        actionBtn.style.display = "block";
+        actionBtn.style.display = 'block';
         actionBtn.href = `assessments.html?level=${index + 1}`;
-        actionBtn.textContent = isPassed ? "Practice Again" : "Take Assessment";
+        actionBtn.textContent = isPassed ? 'Practice Again →' : 'Take Assessment →';
       }
-      
-      // Coordinates calculations relative to the roadmap-panel
-      const rect = event.currentTarget.getBoundingClientRect();
-      const panel = document.querySelector(".roadmap-panel");
+
+      const targetEl = event.currentTarget;
+      const rect = targetEl.getBoundingClientRect();
+      const panel = document.querySelector('.roadmap-panel');
       const panelRect = panel.getBoundingClientRect();
-      
       const isMobile = window.innerWidth <= 576;
-      
+
       if (isMobile) {
-        card.classList.add("mobile-drawer");
-        card.style.left = "";
-        card.style.top = "";
+        card.classList.add('mobile-drawer');
+        card.style.left = '';
+        card.style.top = '';
       } else {
-        card.classList.remove("mobile-drawer");
-        
-        let leftVal = rect.left - panelRect.left + rect.width / 2 - 137;
+        card.classList.remove('mobile-drawer');
+        let leftVal = rect.left - panelRect.left + rect.width / 2 - 140;
         let topVal = rect.top - panelRect.top - 185;
-        
-        // Boundary check within the panel
-        if (leftVal < 10) leftVal = 10;
-        if (leftVal + 275 > panelRect.width) leftVal = panelRect.width - 285;
-        if (topVal < 10) topVal = rect.bottom - panelRect.top + 10;
-        
-        card.style.left = leftVal + "px";
-        card.style.top = topVal + "px";
+        if (leftVal < 12) leftVal = 12;
+        if (leftVal + 280 > panelRect.width - 12) leftVal = Math.max(12, panelRect.width - 292);
+        if (topVal < 12) topVal = rect.bottom - panelRect.top + 10;
+        card.style.left = `${leftVal}px`;
+        card.style.top = `${topVal}px`;
       }
-      
-      card.style.display = "block";
-    };
-    
-    // Close preview card on clicks outside
-    document.addEventListener("click", (e) => {
-      const card = document.getElementById("roadmapPreviewCard");
-      if (card && !e.target.closest(".roadmap-node") && !e.target.closest(".roadmap-preview-card")) {
-        card.style.display = "none";
+
+      card.style.display = 'block';
+    }
+
+    document.getElementById('closeRoadmapPreview').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('roadmapPreviewCard').style.display = 'none';
+    });
+
+    document.addEventListener('click', (e) => {
+      const card = document.getElementById('roadmapPreviewCard');
+      if (card && !e.target.closest('.roadmap-node') && !e.target.closest('.roadmap-preview-card')) {
+        card.style.display = 'none';
       }
     });
-    
-    // Resize listener for layout swapping
+
     let roadmapResizeTimer;
-    window.addEventListener("resize", () => {
+    window.addEventListener('resize', () => {
       clearTimeout(roadmapResizeTimer);
       roadmapResizeTimer = setTimeout(() => {
         if (window.activeUserData) {
           renderRoadmap(window.activeUserData);
         }
-      }, 250);
+      }, 220);
     });
-    
-    // Initialize fetching data
-    document.addEventListener("DOMContentLoaded", () => {
+
+    async function loadDashboardData() {
+      await window.firebaseReady;
+      if (!window.auth || !window.db) return;
+
+      window.auth.onAuthStateChanged((user) => {
+        if (unsubscribeUserSnap) {
+          unsubscribeUserSnap();
+          unsubscribeUserSnap = null;
+        }
+        if (!user) return;
+
+        const userDocRef = window.db.collection('users').doc(user.uid);
+        unsubscribeUserSnap = userDocRef.onSnapshot((doc) => {
+          if (!doc.exists) return;
+
+          const data = doc.data();
+          window.activeUserData = data;
+
+          renderWelcomeBanner(user, data);
+          renderKpiCards(data);
+          renderCurriculumLevels(data);
+          renderBadgesAndCert(data);
+          initOrUpdateCharts(data);
+          renderStudyHeatmap(data);
+          renderRoadmap(data);
+        }, (error) => {
+          console.error('Dashboard snap listener error:', error);
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
       loadDashboardData();
     });
   </script>
