@@ -182,12 +182,47 @@
     }
 
     /* ── THE CERTIFICATE (always 900px) ── */
-    #certificate {
+    #certificate,
+    #certPdfRenderHost > .cert-render-clone {
       width: 900px;
       background: #fff;
       position: relative;
       overflow: hidden;
       font-family: 'Nunito', sans-serif;
+    }
+
+    /* Offscreen unscaled 900px host used for html2canvas PDF capture */
+    #certPdfRenderHost {
+      position: fixed;
+      left: -10000px;
+      top: 0;
+      width: 900px;
+      background: #ffffff;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* html2canvas does not support background-clip:text + color:transparent; force solid ink during PDF capture */
+    #certPdfRenderHost .cert-name,
+    #certPdfRenderHost .cert-stat-num {
+      background: none !important;
+      -webkit-background-clip: border-box !important;
+      background-clip: border-box !important;
+      -webkit-text-fill-color: currentColor !important;
+      color: #5349E8 !important;
+    }
+
+    #certPdfRenderHost .cert-desc,
+    #certPdfRenderHost .cert-presented,
+    #certPdfRenderHost .cert-date,
+    #certPdfRenderHost .cert-stat-lbl,
+    #certPdfRenderHost .cert-sig-label,
+    #certPdfRenderHost .cert-email {
+      color: #4E4B78 !important;
+    }
+
+    #certPdfRenderHost .cert-id {
+      color: #6B63D6 !important;
     }
 
     .cert-corner { position: absolute; width: 50px; height: 50px; border-color: rgba(108,99,255,.2); border-style: solid; border-width: 0; }
@@ -272,13 +307,13 @@
     .cert-sig-line { width: 130px; height: 1.5px; background: rgba(108,99,255,.25); margin: 5px 0; }
     .cert-sig-label { font-size: .62rem; font-weight: 700; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
     .cert-seal {
-      width: 76px; height: 76px; border-radius: 50%;
+      width: 84px; height: 84px; border-radius: 50%; padding: 4px;
       background: linear-gradient(135deg,#6C63FF,#FF6B6B);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      color: #fff; font-size: .52rem; font-weight: 800; text-align: center;
-      letter-spacing: .04em; text-transform: uppercase;
+      color: #fff; font-size: .5rem; font-weight: 800; text-align: center;
+      letter-spacing: .03em; text-transform: uppercase;
       box-shadow: 0 4px 16px rgba(108,99,255,.35); border: 3px solid rgba(255,255,255,.3);
-      line-height: 1.4;
+      line-height: 1.35;
     }
     .cert-seal-emoji { font-size: 1.3rem; margin-bottom: 2px; }
     .cert-date-block { text-align: right; }
@@ -290,6 +325,61 @@
     .footer a { color: inherit; text-decoration: none; }
     @media (max-width: 480px) {
       .footer { flex-direction: column; text-align: center; align-items: center; }
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 8mm;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .nav, header.nav, .page-header, .setup-card, .action-row,
+      .cert-section-label, .verification-banner, .verification-error,
+      .footer, #verificationContainer, #verificationActions, #certPdfRenderHost {
+        display: none !important;
+      }
+      .container {
+        max-width: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .cert-wrapper {
+        display: block !important;
+        margin: 0 !important;
+      }
+      .cert-scaler-outer {
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .cert-scaler-inner {
+        transform: none !important;
+        width: 100% !important;
+        max-width: 900px !important;
+        margin: 0 auto !important;
+      }
+      #certificate {
+        width: 100% !important;
+        max-width: 900px !important;
+        border: 1px solid rgba(108, 99, 255, 0.2);
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .cert-name,
+      .cert-stat-num {
+        background: none !important;
+        -webkit-background-clip: border-box !important;
+        background-clip: border-box !important;
+        -webkit-text-fill-color: currentColor !important;
+        color: #5349E8 !important;
+      }
     }
   </style>
   <!-- Firebase SDKs -->
@@ -303,7 +393,7 @@
 <!-- NAVBAR -->
 <header class="nav" id="nav">
   <a href="index.html" class="nav-brand">
-    <div class="nav-logo" style="overflow: hidden; display: flex; align-items: center; justify-content: center; background: #fff !important; padding: 2px;">
+    <div class="nav-logo" style="width: 38px; height: 38px; flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #fff !important; padding: 2px; border-radius: 12px;">
       <img src="logo.png" alt="EduPy Logo" style="width: 100%; height: 100%; object-fit: contain;">
     </div>
     <span class="nav-title">EduPy</span>
@@ -739,57 +829,92 @@ async function generateCert() {
 // ═══════════════════════════════════════════
 //  DOWNLOAD PDF
 // ═══════════════════════════════════════════
+function escapeCertHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 async function downloadPDF() {
   const btn = document.getElementById('btnVerifyDownload') && document.getElementById('btnVerifyDownload').offsetWidth > 0
     ? document.getElementById('btnVerifyDownload')
     : document.getElementById('btnDownload');
-  
+
   const orig = btn ? btn.innerHTML : '';
   if (btn) {
-    btn.innerHTML = '⏳ Please wait…';
+    btn.innerHTML = '⏳ Generating PDF…';
     btn.disabled = true;
   }
 
+  let renderHost = null;
   try {
-    // Temporarily reset scale so html2canvas captures full 900px
-    const inner = document.getElementById('certScalerInner');
-    const outer = document.getElementById('certScalerOuter');
-    const prevTransform = inner.style.transform;
-    const prevHeight    = outer.style.height;
-    inner.style.transform = 'scale(1)';
-    outer.style.height = 'auto';
-
     const cert = document.getElementById('certificate');
-    const canvas = await html2canvas(cert, {
-      scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false,
-    });
+    if (!cert) throw new Error('Certificate preview not found.');
 
-    // Restore scale
-    inner.style.transform = prevTransform;
-    outer.style.height    = prevHeight;
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+
+    // Render into an unscaled 900px clone at (0,0) behind the page so mobile viewport scaling never clips
+    renderHost = document.createElement('div');
+    renderHost.id = 'certPdfRenderHost';
+    const clone = cert.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.className = 'cert-render-clone';
+    renderHost.appendChild(clone);
+    document.body.appendChild(renderHost);
+
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    const captureWidth = 900;
+    const captureHeight = Math.ceil(clone.scrollHeight || clone.offsetHeight || 560);
+
+    const canvas = await html2canvas(clone, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      width: captureWidth,
+      height: captureHeight,
+      windowWidth: 1200,
+      windowHeight: Math.max(900, captureHeight + 100),
+      scrollX: 0,
+      scrollY: 0,
+      logging: false
+    });
 
     const imgData = canvas.toDataURL('image/png');
     const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
     const pdfW = pdf.internal.pageSize.getWidth();
     const pdfH = pdf.internal.pageSize.getHeight();
-    const ratio  = Math.min(pdfW / canvas.width, pdfH / canvas.height);
+    const margin = 6;
+    const usableW = pdfW - margin * 2;
+    const usableH = pdfH - margin * 2;
+    const ratio = Math.min(usableW / canvas.width, usableH / canvas.height);
     const finalW = canvas.width * ratio;
     const finalH = canvas.height * ratio;
-    pdf.addImage(imgData, 'PNG', (pdfW-finalW)/2, (pdfH-finalH)/2, finalW, finalH);
+    pdf.addImage(imgData, 'PNG', (pdfW - finalW) / 2, (pdfH - finalH) / 2, finalW, finalH, undefined, 'FAST');
 
     const nameInputEl = document.getElementById('studentName');
-    const studentName = (nameInputEl && nameInputEl.value.trim() ? nameInputEl.value.trim() : document.getElementById('certName').textContent.trim());
-    const name = studentName.replace(/\s+/g,'_') || 'EduPy';
-    pdf.save(`${name}_EduPy_Certificate.pdf`);
-  } catch(e) {
+    const studentName = (nameInputEl && nameInputEl.value.trim()
+      ? nameInputEl.value.trim()
+      : document.getElementById('certName').textContent.trim());
+    const safeName = studentName.replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_') || 'EduPy';
+    pdf.save(`${safeName}_EduPy_Certificate.pdf`);
+  } catch (e) {
     alert('Could not generate PDF. Please try again.');
-    console.error(e);
-  }
-
-  if (btn) {
-    btn.innerHTML = orig;
-    btn.disabled = false;
+    console.error('Certificate PDF error:', e);
+  } finally {
+    if (renderHost && renderHost.parentNode) {
+      renderHost.parentNode.removeChild(renderHost);
+    }
+    if (btn) {
+      btn.innerHTML = orig;
+      btn.disabled = false;
+    }
   }
 }
 
@@ -867,7 +992,7 @@ async function checkVerificationMode() {
           <span style="font-size:1.5rem; animation: spin 1.5s linear infinite; display: inline-block; margin-right: 8px;">⏳</span>
           <div>
             <strong>Verifying Certificate Credentials...</strong>
-            <span style="font-size:0.85rem; display:block; opacity:0.8;">Checking database for Cert ID: ${urlCertId}</span>
+            <span style="font-size:0.85rem; display:block; opacity:0.8;">Checking database for Cert ID: ${escapeCertHtml(urlCertId)}</span>
           </div>
         </div>
         <style>
@@ -893,7 +1018,7 @@ async function checkVerificationMode() {
               <span style="font-size:2.3rem; margin-right: 8px;">🛡️</span>
               <div>
                 <strong style="font-size:1.15rem; display:block; margin-bottom: 2px;">Officially Verified Achievement</strong>
-                <span style="font-size:0.88rem;">This certificate is a verified record of Python Programming proficiency issued by EduPy to <strong>${data.studentName}</strong> (${data.email || 'No email registered'}).</span>
+                <span style="font-size:0.88rem;">This certificate is a verified record of Python Programming proficiency issued by EduPy to <strong>${escapeCertHtml(data.studentName)}</strong> (${escapeCertHtml(data.email || 'No email registered')}).</span>
               </div>
             </div>
           `;
@@ -920,9 +1045,9 @@ async function checkVerificationMode() {
         if (Array.isArray(data.badges) && data.badges.length > 0) {
           grid.innerHTML = data.badges.map(b => `
             <div class="cert-badge-item">
-              <div class="cert-badge-emoji">${b.emoji}</div>
-              <div class="cert-badge-name">${b.name}</div>
-              <div class="cert-badge-stars">${b.stars}</div>
+              <div class="cert-badge-emoji">${escapeCertHtml(b.emoji)}</div>
+              <div class="cert-badge-name">${escapeCertHtml(b.name)}</div>
+              <div class="cert-badge-stars">${escapeCertHtml(b.stars)}</div>
             </div>
           `).join('');
         } else {
@@ -953,7 +1078,7 @@ async function checkVerificationMode() {
               <span style="font-size:2.3rem; margin-right: 8px;">❌</span>
               <div>
                 <strong style="font-size:1.15rem; display:block; margin-bottom: 2px;">Verification Failed</strong>
-                <span style="font-size:0.88rem;">The certificate ID <strong>${urlCertId}</strong> could not be found. Please check the URL for typos or contact the recipient.</span>
+                <span style="font-size:0.88rem;">The certificate ID <strong>${escapeCertHtml(urlCertId)}</strong> could not be found. Please check the URL for typos or contact the recipient.</span>
               </div>
             </div>
           `;
