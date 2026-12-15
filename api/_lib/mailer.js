@@ -137,10 +137,22 @@ async function sendPasswordResetMail({ to, resetLink, userName }) {
   });
 }
 
-async function sendLoginOtpMail({ to, otp, userName, expiresMinutes = 5 }) {
+async function sendOtpMail({ to, otp, userName, purpose = 'register', expiresMinutes = 5 }) {
   const transporter = getTransporter();
   const safeName = escapeHtml(userName || to.split('@')[0] || 'Learner');
   const safeOtp = escapeHtml(otp);
+  const isSignup = purpose === 'register';
+
+  const heading = isSignup ? 'Verify Your Email Address' : 'One-Time Account Verification';
+  const introText = isSignup
+    ? 'Welcome to EduPy! Enter this 6-digit verification code to confirm your email address and finish creating your account:'
+    : 'Enter this 6-digit verification code to verify your email address once for your EduPy account:';
+  const subject = isSignup
+    ? `${otp} is your EduPy sign-up verification code`
+    : `${otp} is your EduPy email verification code`;
+  const footerNote = isSignup
+    ? 'If you did not try to create an EduPy account, you can safely ignore this email.'
+    : 'If you did not attempt to sign in, please reset your password immediately.';
 
   const html = `
 <!DOCTYPE html>
@@ -159,18 +171,18 @@ async function sendLoginOtpMail({ to, otp, userName, expiresMinutes = 5 }) {
               <div style="font-size:20px;font-weight:800;color:#1E1B4B;margin-bottom:20px;">
                 <span style="display:inline-block;background:#6C63FF;color:#FFFFFF;padding:4px 10px;border-radius:8px;font-size:14px;margin-right:8px;">Py</span>EduPy
               </div>
-              <h1 style="margin:0 0 12px;font-size:22px;font-weight:800;color:#1E1B4B;">Your Login Verification Code</h1>
+              <h1 style="margin:0 0 12px;font-size:22px;font-weight:800;color:#1E1B4B;">${heading}</h1>
               <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#5B5B7A;">
-                Hi ${safeName}, enter this 6-digit verification code on EduPy to confirm your email and finish signing in:
+                Hi ${safeName}, ${introText}
               </p>
               <div style="text-align:center;margin:24px 0;padding:18px 16px;background:#F4F7FD;border:2px dashed rgba(108,99,255,0.35);border-radius:16px;">
                 <span style="font-family:'Courier New',Courier,monospace;font-size:34px;font-weight:800;letter-spacing:10px;color:#4B44CC;">${safeOtp}</span>
               </div>
               <p style="margin:0 0 18px;font-size:13px;line-height:1.5;color:#5B5B7A;">
-                This code expires in <strong>${expiresMinutes} minutes</strong>. Do not share this code with anyone.
+                This code expires in <strong>${expiresMinutes} minutes</strong> and is only needed once to verify your email. Do not share this code with anyone.
               </p>
               <p style="margin:0;font-size:12px;line-height:1.5;color:#7C7C9A;border-top:1px solid #EEF2FF;padding-top:16px;">
-                If you didn't try to sign in to EduPy, please reset your password immediately.
+                ${footerNote}
               </p>
             </td>
           </tr>
@@ -184,24 +196,29 @@ async function sendLoginOtpMail({ to, otp, userName, expiresMinutes = 5 }) {
   const text = [
     `Hi ${userName || to.split('@')[0] || 'Learner'},`,
     '',
-    `Your EduPy login verification code is: ${otp}`,
-    `This code expires in ${expiresMinutes} minutes. Do not share it with anyone.`,
+    `Your EduPy verification code is: ${otp}`,
+    `This code expires in ${expiresMinutes} minutes and is only needed once to verify your email.`,
     '',
-    'If you did not attempt to sign in, please reset your password immediately.'
+    footerNote
   ].join('\n');
 
   await transporter.sendMail({
     from: formatFromHeader(),
     to,
-    subject: `${otp} is your EduPy login verification code`,
+    subject,
     text,
     html
   });
+}
+
+async function sendLoginOtpMail(opts) {
+  return sendOtpMail({ ...opts, purpose: 'login' });
 }
 
 module.exports = {
   getMissingMailerEnv,
   isMailerConfigured,
   sendPasswordResetMail,
+  sendOtpMail,
   sendLoginOtpMail
 };

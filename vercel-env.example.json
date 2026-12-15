@@ -1,0 +1,9 @@
+{
+  "GMAIL_USER": "your-email@gmail.com",
+  "GMAIL_APP_PASSWORD": "xxxx xxxx xxxx xxxx",
+  "GMAIL_FROM_NAME": "EduPy",
+  "FIREBASE_SERVICE_ACCOUNT": "{\"type\":\"service_account\",\"project_id\":\"your-project-id\",\"private_key_id\":\"...\",\"private_key\":\"-----BEGIN PRIVATE KEY-----\\n...\\n-----END PRIVATE KEY-----\\n\",\"client_email\":\"firebase-adminsdk-xxxxx@your-project-id.iam.gserviceaccount.com\"}",
+  "FIREBASE_CLIENT_EMAIL": "firebase-adminsdk-xxxxx@your-project-id.iam.gserviceaccount.com",
+  "FIREBASE_PRIVATE_KEY": "-----BEGIN PRIVATE KEY-----\\nYOUR_PRIVATE_KEY_HERE\\n-----END PRIVATE KEY-----\\n",
+  "OTP_SECRET": "replace-with-a-32-char-random-secret"
+}

@@ -14,6 +14,7 @@
       --purple-lt: #a09bff;
       --coral: #FF6B6B;
       --coral-dk: #CC4444;
+      --mint-dk: #1F7A72;
       --bg: #F4F7FD;
       --card: #FFFFFF;
       --text: #1E1B4B;
@@ -41,6 +42,18 @@
       justify-content: center;
       align-items: center;
       padding: 1.5rem;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
     }
 
     /* ─── CARD LAYOUT ─── */
@@ -103,10 +116,11 @@
 
     .header-text {
       text-align: center;
-      margin-bottom: 2rem;
+      margin-bottom: 1.6rem;
     }
 
-    .header-text h1 {
+    .header-text h1,
+    .header-text h2 {
       font-size: 1.5rem;
       font-weight: 800;
       color: var(--text);
@@ -116,46 +130,169 @@
     .header-text p {
       font-size: 0.86rem;
       color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(108, 99, 255, 0.1);
+      color: var(--purple-dk);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.28rem 0.75rem;
+      border-radius: 99px;
+      margin-bottom: 0.65rem;
+    }
+
+    .email-target-pill {
+      display: inline-block;
+      margin-top: 0.55rem;
+      background: #F4F7FD;
+      border: 1px solid rgba(108, 99, 255, 0.22);
+      color: var(--purple-dk);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 99px;
     }
 
     /* ─── FORM CONTROLS ─── */
     .form-group {
-      margin-bottom: 1.1rem;
+      margin-bottom: 1.15rem;
     }
 
     .form-label {
       font-size: 0.78rem;
       font-weight: 700;
       color: var(--muted);
-      margin-bottom: 0.4rem;
-      display: block;
+      margin-bottom: 0.35rem;
+      display: inline-block;
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
 
-    .input-field {
-      width: 100%;
-      padding: 0.8rem 1.1rem;
-      border-radius: var(--r-lg);
-      border: 2px solid rgba(108, 99, 255, 0.15);
-      background: #F8FAFC;
-      font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: var(--text);
-      outline: none;
-      transition: all 0.2s;
+    .field-hint {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+      line-height: 1.4;
     }
 
-    .input-field:focus {
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-field {
+      width: 100%;
+      min-height: 48px;
+      padding: 0.8rem 1.1rem;
+      border-radius: var(--r-lg);
+      border: 2px solid rgba(108, 99, 255, 0.22);
+      background: #F8FAFC;
+      font-family: inherit;
+      font-size: max(1rem, 0.95rem);
+      font-weight: 500;
+      color: var(--text);
+      transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .password-wrap .input-field {
+      padding-right: 4rem;
+    }
+
+    .input-field:focus-visible {
+      outline: 3px solid rgba(108, 99, 255, 0.32);
+      outline-offset: 2px;
       border-color: var(--purple);
       background: #fff;
-      box-shadow: 0 0 0 4px rgba(108, 99, 255, 0.1);
+    }
+
+    :is(.input-field:user-invalid, .input-field.user-invalid-fallback) {
+      border-color: #d93025;
+      background-color: #fff5f5;
+    }
+
+    :is(.input-field:user-valid, .input-field.user-valid-fallback) {
+      border-color: #188038;
+    }
+
+    .toggle-pw-btn {
+      position: absolute;
+      right: 8px;
+      min-width: 44px;
+      min-height: 36px;
+      padding: 0 0.55rem;
+      border: none;
+      background: transparent;
+      color: var(--purple-dk);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+
+    .toggle-pw-btn:hover {
+      background: rgba(108, 99, 255, 0.08);
+    }
+
+    .toggle-pw-btn:focus-visible {
+      outline: 2px solid var(--purple);
+      outline-offset: 1px;
+    }
+
+    .field-error {
+      display: none;
+      color: #c62828;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 0.4rem;
+    }
+
+    :is(.input-field:user-invalid, .input-field.user-invalid-fallback) + .field-error,
+    .password-wrap:has(:is(.input-field:user-invalid, .input-field.user-invalid-fallback)) + .field-error {
+      display: block;
+    }
+
+    /* Single-input OTP styling */
+    .otp-input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: max(1.45rem, 1rem);
+      font-weight: 800;
+      letter-spacing: 0.42em;
+      text-align: center;
+      min-height: 54px;
+      padding: 0.75rem 1rem;
+    }
+
+    .otp-timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+
+    .otp-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-top: 0.9rem;
     }
 
     /* ─── BUTTONS ─── */
     .btn-submit {
       width: 100%;
+      min-height: 48px;
       padding: 0.9rem;
       border-radius: var(--r-lg);
       border: none;
@@ -166,22 +303,61 @@
       color: #fff;
       box-shadow: 0 4px 0 var(--purple-dk), 0 8px 16px rgba(108, 99, 255, 0.2);
       cursor: pointer;
-      transition: transform 0.12s, box-shadow 0.12s, background-color 0.2s;
+      transition: transform 0.12s, box-shadow 0.12s, background-color 0.2s, opacity 0.2s;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      margin-top: 1.5rem;
+      margin-top: 1.4rem;
     }
 
-    .btn-submit:hover {
+    .btn-submit:hover:not(:disabled) {
       transform: translateY(-2px);
       box-shadow: 0 6px 0 var(--purple-dk), 0 12px 20px rgba(108, 99, 255, 0.28);
     }
 
-    .btn-submit:active {
+    .btn-submit:active:not(:disabled) {
       transform: translateY(2px);
       box-shadow: 0 2px 0 var(--purple-dk);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .btn-submit:focus-visible {
+      outline: 3px solid var(--purple-dk);
+      outline-offset: 3px;
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      padding: 0.65rem 0.9rem;
+      border-radius: var(--r-lg);
+      border: 1.5px solid rgba(108, 99, 255, 0.24);
+      background: #F8FAFC;
+      color: var(--purple-dk);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #EEF2FF;
+      border-color: var(--purple);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary:focus-visible {
+      outline: 3px solid rgba(108, 99, 255, 0.35);
+      outline-offset: 2px;
     }
 
     /* ─── FOOTER LINK ─── */
@@ -205,21 +381,30 @@
       text-decoration: underline;
     }
 
-    /* ─── ERROR & TOASTS ─── */
-    .error-box {
-      background: rgba(255, 107, 107, 0.08);
-      border: 1.5px solid rgba(255, 107, 107, 0.3);
+    /* ─── ALERTS & TOASTS ─── */
+    .alert-box {
       border-radius: var(--r-lg);
-      padding: 0.8rem 1rem;
-      color: #CC4444;
-      font-size: 0.82rem;
+      padding: 0.85rem 1rem;
+      font-size: 0.83rem;
       font-weight: 600;
       margin-bottom: 1.25rem;
       display: none;
       align-items: flex-start;
-      gap: 0.5rem;
-      line-height: 1.4;
+      gap: 0.55rem;
+      line-height: 1.45;
+    }
+
+    .alert-box.error {
+      background: rgba(255, 107, 107, 0.08);
+      border: 1.5px solid rgba(255, 107, 107, 0.35);
+      color: #B83232;
       animation: shake 0.3s ease;
+    }
+
+    .alert-box.success {
+      background: rgba(78, 205, 196, 0.1);
+      border: 1.5px solid rgba(31, 122, 114, 0.35);
+      color: var(--mint-dk);
     }
 
     @keyframes shake {
@@ -261,46 +446,182 @@
   </a>
 
   <div class="register-container">
-    <div class="header-text">
-      <h1>Create Account</h1>
-      <p>Start your Python learning adventure</p>
+    <!-- Alert / status container -->
+    <div class="alert-box" id="alertBox" role="status" aria-live="polite" tabindex="-1">
+      <span id="alertIcon" aria-hidden="true" style="font-size: 1.1rem; flex-shrink: 0;">⚠️</span>
+      <span id="alertMsg"></span>
     </div>
 
-    <!-- Error container -->
-    <div class="error-box" id="errorBox">
-      <span style="font-size: 1.1rem; flex-shrink: 0;">⚠️</span>
-      <span id="errorMsg">Passwords do not match!</span>
+    <!-- STEP 1: Account Details -->
+    <div id="registerStep">
+      <div class="header-text">
+        <h1 id="register-heading">Create Account</h1>
+        <p>Start your Python learning adventure (one-time Gmail verification)</p>
+      </div>
+
+      <form id="registerForm" method="POST" aria-labelledby="register-heading">
+        <div class="form-group">
+          <label class="form-label" for="fullname">Full Name <span aria-hidden="true">*</span></label>
+          <input
+            class="input-field"
+            type="text"
+            id="fullname"
+            name="fullname"
+            placeholder="e.g. Mohammed Shadab"
+            required
+            autocomplete="name"
+            maxlength="50"
+            enterkeyhint="next"
+            aria-invalid="false"
+            data-error="name-error"
+          >
+          <div id="name-error" class="field-error">
+            <span role="img" aria-label="Error">❌</span> Please enter your full name.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address <span aria-hidden="true">*</span></label>
+          <span id="email-hint" class="field-hint">We'll send a one-time 6-digit OTP to verify this Gmail before creating your account.</span>
+          <input
+            class="input-field"
+            type="email"
+            id="email"
+            name="email"
+            placeholder="you@gmail.com"
+            required
+            autocomplete="username"
+            spellcheck="false"
+            enterkeyhint="next"
+            aria-describedby="email-hint"
+            aria-invalid="false"
+            data-error="email-error"
+          >
+          <div id="email-error" class="field-error">
+            <span role="img" aria-label="Error">❌</span> Enter an email address in the format you@gmail.com.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password <span aria-hidden="true">*</span></label>
+          <span id="pw-hint" class="field-hint">Minimum 6 characters.</span>
+          <div class="password-wrap">
+            <input
+              class="input-field"
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Min. 6 characters"
+              required
+              autocomplete="new-password"
+              minlength="6"
+              enterkeyhint="next"
+              aria-describedby="pw-hint"
+              aria-invalid="false"
+              data-error="pw-error"
+            >
+            <button
+              type="button"
+              class="toggle-pw-btn"
+              data-target="password"
+              aria-pressed="false"
+              aria-label="Show password"
+            >Show</button>
+          </div>
+          <div id="pw-error" class="field-error">
+            <span role="img" aria-label="Error">❌</span> Password must be at least 6 characters long.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirmPassword">Confirm Password <span aria-hidden="true">*</span></label>
+          <div class="password-wrap">
+            <input
+              class="input-field"
+              type="password"
+              id="confirmPassword"
+              name="confirmPassword"
+              placeholder="Repeat your password"
+              required
+              autocomplete="new-password"
+              minlength="6"
+              enterkeyhint="done"
+              aria-invalid="false"
+              data-error="cpw-error"
+            >
+            <button
+              type="button"
+              class="toggle-pw-btn"
+              data-target="confirmPassword"
+              aria-pressed="false"
+              aria-label="Show confirm password"
+            >Show</button>
+          </div>
+          <div id="cpw-error" class="field-error">
+            <span role="img" aria-label="Error">❌</span> Please repeat your password (min. 6 characters).
+          </div>
+        </div>
+
+        <button class="btn-submit" type="submit" id="submitBtn">
+          <span>📧 Verify Email &amp; Create Account</span>
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account? <a href="login.html">Sign in here →</a>
+      </div>
     </div>
 
-    <!-- Form -->
-    <form id="registerForm">
-      <div class="form-group">
-        <label class="form-label" for="fullname">Full Name</label>
-        <input class="input-field" type="text" id="fullname" placeholder="e.g. Mohammed Shadab" required autocomplete="name" maxlength="50">
+    <!-- STEP 2: One-Time Gmail 6-Digit OTP Verification -->
+    <div id="otpStep" hidden>
+      <div class="header-text">
+        <span class="step-badge">Step 2 of 2 · One-Time Verification</span>
+        <h2 id="otpHeading" tabindex="-1">Verify Your Gmail</h2>
+        <p>Enter the 6-digit code sent to confirm your email once. Future logins won't require an OTP.</p>
+        <div class="email-target-pill" id="maskedEmailPill"></div>
       </div>
 
-      <div class="form-group">
-        <label class="form-label" for="email">Email Address</label>
-        <input class="input-field" type="email" id="email" placeholder="you@example.com" required autocomplete="email">
-      </div>
+      <form id="otpForm" method="POST" aria-labelledby="otpHeading">
+        <div class="form-group">
+          <label class="form-label" for="otpInput">6-Digit Verification Code <span aria-hidden="true">*</span></label>
+          <p id="otp-format-hint" class="field-hint">
+            Check your Gmail inbox (and spam folder). You can paste the 6-digit code directly.
+          </p>
+          <input
+            class="input-field otp-input"
+            type="text"
+            id="otpInput"
+            name="otp"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            pattern="\d{6}"
+            maxlength="6"
+            placeholder="000000"
+            enterkeyhint="done"
+            required
+            aria-describedby="otp-format-hint"
+            aria-invalid="false"
+            data-error="otp-error"
+          >
+          <div id="otp-error" class="field-error">
+            <span role="img" aria-label="Error">❌</span> Please enter the exact 6-digit numeric code.
+          </div>
 
-      <div class="form-group">
-        <label class="form-label" for="password">Password</label>
-        <input class="input-field" type="password" id="password" placeholder="Min. 6 characters" required autocomplete="new-password" minlength="6">
-      </div>
+          <div class="otp-timer-row">
+            <span id="otpExpiryText">Code expires in 05:00</span>
+            <span>Max 5 attempts</span>
+          </div>
+        </div>
 
-      <div class="form-group">
-        <label class="form-label" for="confirmPassword">Confirm Password</label>
-        <input class="input-field" type="password" id="confirmPassword" placeholder="Repeat your password" required autocomplete="new-password" minlength="6">
-      </div>
+        <button class="btn-submit" type="submit" id="verifyOtpBtn">
+          <span>🚀 Verify OTP &amp; Start</span>
+        </button>
 
-      <button class="btn-submit" type="submit" id="submitBtn">
-        <span>🚀 Register & Start</span>
-      </button>
-    </form>
-
-    <div class="auth-footer">
-      Already have an account? <a href="login.html">Sign in here →</a>
+        <div class="otp-actions-row">
+          <button type="button" class="btn-secondary" id="resendOtpBtn" disabled>Resend (30s)</button>
+          <button type="button" class="btn-secondary" id="editDetailsBtn">← Edit Details</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -314,89 +635,383 @@
   <script src="firebase-config.js"></script>
 
   <script>
+    const registerStep = document.getElementById('registerStep');
+    const otpStep = document.getElementById('otpStep');
     const registerForm = document.getElementById('registerForm');
-    const submitBtn    = document.getElementById('submitBtn');
-    const errorBox     = document.getElementById('errorBox');
-    const errorMsg     = document.getElementById('errorMsg');
+    const otpForm = document.getElementById('otpForm');
+    const fullnameInput = document.getElementById('fullname');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirmPassword');
+    const submitBtn = document.getElementById('submitBtn');
+    const maskedEmailPill = document.getElementById('maskedEmailPill');
+    const otpInput = document.getElementById('otpInput');
+    const otpExpiryText = document.getElementById('otpExpiryText');
+    const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+    const resendOtpBtn = document.getElementById('resendOtpBtn');
+    const editDetailsBtn = document.getElementById('editDetailsBtn');
+    const alertBox = document.getElementById('alertBox');
+    const alertIcon = document.getElementById('alertIcon');
+    const alertMsg = document.getElementById('alertMsg');
 
-    function showError(msg) {
-      errorMsg.textContent = msg;
-      errorBox.style.display = 'flex';
-      errorBox.style.animation = 'none';
-      void errorBox.offsetWidth; // Trigger reflow
-      errorBox.style.animation = 'shake 0.3s ease';
+    let pendingSignup = {
+      fullName: '',
+      email: '',
+      password: '',
+      challengeToken: '',
+      maskedEmail: ''
+    };
+    let expiryInterval = null;
+    let resendInterval = null;
+
+    document.querySelectorAll('.toggle-pw-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.target);
+        if (!input) return;
+        const isVisible = input.type === 'text';
+        input.type = isVisible ? 'password' : 'text';
+        btn.setAttribute('aria-pressed', isVisible ? 'false' : 'true');
+        btn.setAttribute('aria-label', isVisible ? 'Show password' : 'Hide password');
+        btn.textContent = isVisible ? 'Show' : 'Hide';
+      });
+    });
+
+    otpInput.addEventListener('input', () => {
+      const digitsOnly = otpInput.value.replace(/\D/g, '').slice(0, 6);
+      if (otpInput.value !== digitsOnly) {
+        otpInput.value = digitsOnly;
+      }
+    });
+
+    (function initFieldAccessibility(forms) {
+      const supportsUserInvalid = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('selector(:user-invalid)');
+      const dirty = new WeakMap();
+      const announcer = document.createElement('div');
+      announcer.setAttribute('aria-live', 'polite');
+      announcer.className = 'visually-hidden';
+      document.body.appendChild(announcer);
+      let announceTimer = null;
+
+      function linkError(el, shown) {
+        const errId = el.dataset.error;
+        if (!errId) return;
+        const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== errId);
+        if (shown) ids.push(errId);
+        if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+        else el.removeAttribute('aria-describedby');
+      }
+
+      function syncField(el, announce) {
+        if (!el || !el.matches || !el.matches('input')) return;
+        const invalid = supportsUserInvalid
+          ? el.matches(':user-invalid')
+          : Boolean(dirty.get(el)?.blurred && !el.validity.valid);
+
+        if (!supportsUserInvalid && dirty.get(el)?.blurred) {
+          el.classList.toggle('user-invalid-fallback', !el.validity.valid);
+          el.classList.toggle('user-valid-fallback', el.validity.valid);
+        }
+
+        el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+        linkError(el, invalid);
+
+        if (invalid && announce) {
+          const errEl = document.getElementById(el.dataset.error);
+          if (errEl) {
+            clearTimeout(announceTimer);
+            announcer.textContent = '';
+            announceTimer = setTimeout(() => {
+              announcer.textContent = errEl.textContent.trim();
+            }, 400);
+          }
+        }
+      }
+
+      forms.forEach((form) => {
+        form.addEventListener('blur', (e) => {
+          const state = dirty.get(e.target) || { interacted: false, blurred: false };
+          state.blurred = true;
+          dirty.set(e.target, state);
+          syncField(e.target, true);
+        }, true);
+
+        form.addEventListener('input', (e) => {
+          const state = dirty.get(e.target) || { interacted: false, blurred: false };
+          state.interacted = true;
+          dirty.set(e.target, state);
+          syncField(e.target, false);
+        });
+
+        form.addEventListener('invalid', (e) => {
+          dirty.set(e.target, { interacted: true, blurred: true });
+          syncField(e.target, false);
+        }, true);
+
+        form.addEventListener('reset', () => {
+          setTimeout(() => {
+            [...form.elements].forEach((el) => {
+              dirty.delete(el);
+              el.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+              if (el.matches('input')) {
+                el.setAttribute('aria-invalid', 'false');
+                linkError(el, false);
+              }
+            });
+          });
+        });
+      });
+    })([registerForm, otpForm]);
+
+    function showAlert(msg, type = 'error') {
+      alertMsg.textContent = msg;
+      alertBox.className = 'alert-box ' + type;
+      alertIcon.textContent = type === 'error' ? '⚠️' : '✅';
+      alertBox.style.display = 'flex';
+      if (type === 'error') {
+        alertBox.style.animation = 'none';
+        void alertBox.offsetWidth;
+        alertBox.style.animation = 'shake 0.3s ease';
+      }
     }
 
-    function hideError() {
-      errorBox.style.display = 'none';
+    function hideAlert() {
+      alertBox.style.display = 'none';
+    }
+
+    function stopTimers() {
+      if (expiryInterval) {
+        clearInterval(expiryInterval);
+        expiryInterval = null;
+      }
+      if (resendInterval) {
+        clearInterval(resendInterval);
+        resendInterval = null;
+      }
+    }
+
+    function startTimers(expiresInSeconds, resendAfterSeconds) {
+      stopTimers();
+
+      let remainingExp = Math.max(0, Number(expiresInSeconds) || 300);
+      const renderExpiry = () => {
+        if (remainingExp <= 0) {
+          otpExpiryText.textContent = 'Code expired — please resend';
+          otpExpiryText.style.color = '#B83232';
+          clearInterval(expiryInterval);
+          expiryInterval = null;
+          return;
+        }
+        const mins = String(Math.floor(remainingExp / 60)).padStart(2, '0');
+        const secs = String(remainingExp % 60).padStart(2, '0');
+        otpExpiryText.textContent = `Code expires in ${mins}:${secs}`;
+        otpExpiryText.style.color = '';
+      };
+      renderExpiry();
+      expiryInterval = setInterval(() => {
+        remainingExp -= 1;
+        renderExpiry();
+      }, 1000);
+
+      let remainingResend = Math.max(0, Number(resendAfterSeconds) || 30);
+      const renderResend = () => {
+        if (remainingResend <= 0) {
+          resendOtpBtn.disabled = false;
+          resendOtpBtn.textContent = 'Resend OTP';
+          clearInterval(resendInterval);
+          resendInterval = null;
+          return;
+        }
+        resendOtpBtn.disabled = true;
+        resendOtpBtn.textContent = `Resend (${remainingResend}s)`;
+      };
+      renderResend();
+      resendInterval = setInterval(() => {
+        remainingResend -= 1;
+        renderResend();
+      }, 1000);
+    }
+
+    function enterOtpStep(data) {
+      pendingSignup.challengeToken = data.challengeToken;
+      pendingSignup.maskedEmail = data.maskedEmail || pendingSignup.email;
+      maskedEmailPill.textContent = pendingSignup.maskedEmail;
+      otpForm.reset();
+      registerStep.hidden = true;
+      otpStep.hidden = false;
+      startTimers(data.expiresInSeconds, data.resendAfterSeconds);
+      showAlert('6-digit OTP sent to your Gmail! Enter it below to complete sign-up.', 'success');
+      otpInput.focus();
+    }
+
+    function returnToRegisterStep() {
+      stopTimers();
+      pendingSignup.challengeToken = '';
+      otpStep.hidden = true;
+      registerStep.hidden = false;
+      hideAlert();
+      emailInput.focus();
+    }
+
+    async function requestSignupOtp(fullName, email, password) {
+      const response = await fetch('/api/register-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'send', fullName, email, password })
+      });
+
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data || !data.ok) {
+        const message =
+          (data && data.error) ||
+          (response.status === 404
+            ? 'Sign-up OTP API (/api/register-otp) is unavailable here. Deploy to Vercel or run via "vercel dev".'
+            : 'Failed to send verification code. Please try again.');
+        const err = new Error(message);
+        err.code = data && data.code;
+        err.retryAfterSeconds = data && data.retryAfterSeconds;
+        throw err;
+      }
+
+      return data;
     }
 
     registerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      hideError();
-      
-      const fullName = document.getElementById('fullname').value.trim();
-      const email = document.getElementById('email').value.trim();
-      const password = document.getElementById('password').value;
-      const confirmPassword = document.getElementById('confirmPassword').value;
-      
-      // 1. Password validation
+      hideAlert();
+
+      if (!registerForm.checkValidity()) {
+        const firstInvalid = registerForm.querySelector(':invalid');
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+
+      const fullName = fullnameInput.value.trim();
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      const confirmPassword = confirmPasswordInput.value;
+
       if (password !== confirmPassword) {
-        showError("Passwords do not match. Please verify.");
+        showAlert('Passwords do not match. Please verify.');
+        confirmPasswordInput.focus();
         return;
       }
 
       submitBtn.disabled = true;
-      const origText = submitBtn.innerHTML;
-      submitBtn.innerHTML = '⏳ Creating account...';
-
-      // Wait for Firebase to finish initializing
-      await window.firebaseReady;
+      const origHtml = submitBtn.innerHTML;
+      submitBtn.innerHTML = '⏳ Sending verification code...';
 
       try {
-        // 2. Create Auth User
-        const userCredential = await window.auth.createUserWithEmailAndPassword(email, password);
-        const user = userCredential.user;
-        
-        // 3. Update Display Name
-        await user.updateProfile({ displayName: fullName });
-        
-        // 4. Initialize Firestore document with default schema
-        const initialDoc = {
-          name: fullName,
-          email: email,
-          level: 1,
-          scores: {},
-          badges: [],
-          streak: 1,
-          lastLogin: firebase.firestore.FieldValue.serverTimestamp(),
-          role: "student"
-        };
-        
-        await window.db.collection('users').doc(user.uid).set(initialDoc);
-        
-        // Redirect is handled automatically by onAuthStateChanged inside firebase-config.js
+        const result = await requestSignupOtp(fullName, email, password);
+        pendingSignup.fullName = fullName;
+        pendingSignup.email = email;
+        pendingSignup.password = password;
+        enterOtpStep(result);
       } catch (error) {
+        console.error('Signup Step 1 error:', error);
+        showAlert(error.message || 'Could not start verification. Please try again.');
+        if (error.code === 'auth/email-already-in-use') {
+          emailInput.focus();
+        }
+      } finally {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = origText;
-        console.error("Signup error:", error);
-        
-        // Custom error messages
-        switch (error.code) {
-          case 'auth/email-already-in-use':
-            showError("This email address is already registered.");
-            break;
-          case 'auth/invalid-email':
-            showError("Please enter a valid email address.");
-            break;
-          case 'auth/weak-password':
-            showError("Password is too weak. Please choose a stronger password.");
-            break;
-          default:
-            showError(error.message);
+        submitBtn.innerHTML = origHtml;
+      }
+    });
+
+    otpForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert();
+
+      const otp = otpInput.value.replace(/\D/g, '');
+      if (!/^\d{6}$/.test(otp)) {
+        showAlert('Please enter the 6-digit verification code sent to your Gmail.');
+        otpInput.focus();
+        return;
+      }
+
+      verifyOtpBtn.disabled = true;
+      const origHtml = verifyOtpBtn.innerHTML;
+      verifyOtpBtn.innerHTML = '⏳ Creating verified account...';
+
+      try {
+        const response = await fetch('/api/register-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'verify',
+            challengeToken: pendingSignup.challengeToken,
+            otp,
+            password: pendingSignup.password,
+            fullName: pendingSignup.fullName
+          })
+        });
+
+        const data = await response.json().catch(() => null);
+        if (!response.ok || !data || !data.ok) {
+          throw new Error((data && data.error) || 'Invalid or expired OTP code.');
+        }
+
+        verifyOtpBtn.innerHTML = '✅ Verified! Launching EduPy...';
+        stopTimers();
+
+        await window.firebaseReady;
+
+        let signedIn = false;
+        if (data.customToken) {
+          try {
+            await window.auth.signInWithCustomToken(data.customToken);
+            signedIn = true;
+          } catch (customErr) {
+            console.warn('Custom token sign-in fallback:', customErr);
+          }
+        }
+
+        if (!signedIn) {
+          await window.auth.signInWithEmailAndPassword(pendingSignup.email, pendingSignup.password);
+        }
+
+        pendingSignup.password = '';
+        pendingSignup.challengeToken = '';
+        // Redirect to dashboard.html handled by onAuthStateChanged in firebase-config.js
+      } catch (error) {
+        console.error('Signup OTP verify error:', error);
+        verifyOtpBtn.disabled = false;
+        verifyOtpBtn.innerHTML = origHtml;
+        showAlert(error.message || 'Verification failed. Please try again.');
+        otpInput.select();
+        otpInput.focus();
+      }
+    });
+
+    resendOtpBtn.addEventListener('click', async () => {
+      hideAlert();
+      if (!pendingSignup.email || !pendingSignup.password) {
+        returnToRegisterStep();
+        return;
+      }
+
+      resendOtpBtn.disabled = true;
+      resendOtpBtn.textContent = 'Sending...';
+
+      try {
+        const result = await requestSignupOtp(pendingSignup.fullName, pendingSignup.email, pendingSignup.password);
+        pendingSignup.challengeToken = result.challengeToken;
+        otpInput.value = '';
+        startTimers(result.expiresInSeconds, result.resendAfterSeconds);
+        showAlert('A fresh 6-digit code was sent to your Gmail!', 'success');
+        otpInput.focus();
+      } catch (error) {
+        showAlert(error.message || 'Could not resend OTP right now.');
+        if (error.retryAfterSeconds) {
+          startTimers(300, error.retryAfterSeconds);
+        } else {
+          resendOtpBtn.disabled = false;
+          resendOtpBtn.textContent = 'Resend OTP';
         }
       }
     });
+
+    editDetailsBtn.addEventListener('click', returnToRegisterStep);
   </script>
 </body>
 </html>

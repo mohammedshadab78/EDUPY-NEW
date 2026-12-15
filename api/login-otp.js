@@ -1,26 +1,17 @@
 // api/login-otp.js
-// Two-step Email/Password authentication with Gmail 6-digit OTP verification.
+// Email/Password login: already-verified accounts sign in directly without OTP;
+// unverified accounts complete a one-time 6-digit Gmail OTP check and are permanently marked verified.
 
-const crypto = require('crypto');
 const { getAdminServices } = require('./_lib/firebase-admin');
-const { getMissingMailerEnv, isMailerConfigured, sendLoginOtpMail } = require('./_lib/mailer');
+const { getMissingMailerEnv, isMailerConfigured } = require('./_lib/mailer');
+const { checkOtpCooldown, createAndSendOtpChallenge, verifyOtpChallenge } = require('./_lib/otp-store');
 const {
   applySecurityHeaders,
   isSameOriginRequest,
   parseJsonBody,
   isValidEmail,
-  maskEmail,
-  signPayload,
-  verifySignedPayload,
-  hashOtp,
-  verifyOtpHash,
-  parseCookies,
   setSignedCookie
 } = require('./_lib/security');
-
-const OTP_TTL_MS = 5 * 60 * 1000;
-const RESEND_COOLDOWN_MS = 30 * 1000;
-const MAX_OTP_ATTEMPTS = 5;
 
 async function verifyPasswordWithFirebaseRest(email, password, apiKey) {
   const endpoint = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(apiKey)}`;
@@ -77,8 +68,26 @@ async function verifyPasswordWithFirebaseRest(email, password, apiKey) {
     ok: true,
     uid: data.localId,
     email: String(data.email || email).toLowerCase(),
-    displayName: data.displayName || ''
+    displayName: data.displayName || '',
+    idToken: data.idToken || ''
   };
+}
+
+async function lookupEmailVerifiedViaRest(idToken, apiKey) {
+  if (!idToken) return false;
+  try {
+    const endpoint = `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`;
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken })
+    });
+    if (!response.ok) return false;
+    const data = await response.json();
+    return Boolean(data?.users?.[0]?.emailVerified);
+  } catch (_) {
+    return false;
+  }
 }
 
 async function handleSendOtp(req, res, body) {
@@ -103,16 +112,6 @@ async function handleSendOtp(req, res, body) {
     return;
   }
 
-  if (!isMailerConfigured()) {
-    res.status(503).json({
-      ok: false,
-      code: 'config/mailer-missing',
-      missingEnv: getMissingMailerEnv(),
-      error: 'Gmail OTP delivery is not configured on the server yet (missing GMAIL_USER or GMAIL_APP_PASSWORD).'
-    });
-    return;
-  }
-
   const apiKey = (process.env.FIREBASE_API_KEY || '').trim();
   if (!apiKey) {
     res.status(503).json({
@@ -133,8 +132,9 @@ async function handleSendOtp(req, res, body) {
     return;
   }
 
-  const { uid, email: verifiedEmail, displayName } = authCheck;
+  const { uid, email: verifiedEmail, displayName, idToken } = authCheck;
   const adminServices = getAdminServices();
+  let isEmailVerified = false;
 
   if (adminServices.configured) {
     try {
@@ -147,229 +147,144 @@ async function handleSendOtp(req, res, body) {
         });
         return;
       }
+      if (userSnap.exists && userSnap.data().emailVerified === true) {
+        isEmailVerified = true;
+      }
 
-      const rateSnap = await adminServices.db.collection('otp_rate_limits').doc(`login_${uid}`).get();
-      if (rateSnap.exists) {
-        const elapsed = Date.now() - (rateSnap.data().lastSentAt || 0);
-        if (elapsed < RESEND_COOLDOWN_MS) {
-          const retryAfterSeconds = Math.ceil((RESEND_COOLDOWN_MS - elapsed) / 1000);
-          res.status(429).json({
-            ok: false,
-            code: 'otp/rate-limited',
-            retryAfterSeconds,
-            error: `Please wait ${retryAfterSeconds}s before requesting a new verification code.`
-          });
-          return;
-        }
+      if (!isEmailVerified) {
+        const userRecord = await adminServices.auth.getUser(uid);
+        isEmailVerified = Boolean(userRecord.emailVerified);
       }
     } catch (dbErr) {
-      console.warn('Firestore pre-OTP check warning:', dbErr.message);
+      console.warn('Firestore/Admin pre-login check warning:', dbErr.message);
     }
   } else {
-    const cookies = parseCookies(req);
-    const rl = verifySignedPayload(cookies.edupy_otp_rl);
-    if (rl && rl.uid === uid && rl.lastSentAt) {
-      const elapsed = Date.now() - rl.lastSentAt;
-      if (elapsed < RESEND_COOLDOWN_MS) {
-        const retryAfterSeconds = Math.ceil((RESEND_COOLDOWN_MS - elapsed) / 1000);
-        res.status(429).json({
-          ok: false,
-          code: 'otp/rate-limited',
-          retryAfterSeconds,
-          error: `Please wait ${retryAfterSeconds}s before requesting a new verification code.`
-        });
-        return;
-      }
-    }
+    isEmailVerified = await lookupEmailVerifiedViaRest(idToken, apiKey);
   }
 
-  const otp = crypto.randomInt(100000, 1000000).toString();
-  const challengeId = crypto.randomBytes(16).toString('hex');
-  const now = Date.now();
-  const expiresAt = now + OTP_TTL_MS;
-  const otpHash = hashOtp(challengeId, otp);
-
-  let challengeRef = null;
-  let useDbMode = false;
-
-  if (adminServices.configured) {
-    try {
-      challengeRef = adminServices.db.collection('otp_challenges').doc(challengeId);
-      await challengeRef.set({
-        uid,
-        email: verifiedEmail,
-        otpHash,
-        expiresAt,
-        createdAt: now,
-        attempts: 0,
-        maxAttempts: MAX_OTP_ATTEMPTS,
-        used: false
-      });
-      await adminServices.db.collection('otp_rate_limits').doc(`login_${uid}`).set({
-        lastSentAt: now
-      });
-      useDbMode = true;
-    } catch (writeErr) {
-      console.error('Failed to store OTP challenge in Firestore:', writeErr.message);
-      challengeRef = null;
-      useDbMode = false;
+  // Verified users log in directly with NO OTP prompt
+  if (isEmailVerified) {
+    let customToken = null;
+    if (adminServices.configured) {
+      try {
+        customToken = await adminServices.auth.createCustomToken(uid);
+      } catch (tokenErr) {
+        console.warn('createCustomToken warning (falling back to credential sign-in):', tokenErr.message);
+      }
     }
+
+    setSignedCookie(
+      res,
+      req,
+      'edupy_otp_verified',
+      { uid, email: verifiedEmail, verifiedAt: Date.now() },
+      12 * 60 * 60
+    );
+
+    res.status(200).json({
+      ok: true,
+      otpRequired: false,
+      uid,
+      email: verifiedEmail,
+      customToken
+    });
+    return;
+  }
+
+  // Unverified legacy account: perform one-time Gmail OTP verification
+  if (!isMailerConfigured()) {
+    res.status(503).json({
+      ok: false,
+      code: 'config/mailer-missing',
+      missingEnv: getMissingMailerEnv(),
+      error: 'Gmail OTP delivery is not configured on the server yet (missing GMAIL_USER or GMAIL_APP_PASSWORD).'
+    });
+    return;
+  }
+
+  const rateKey = `login_${uid}`;
+  const cooldown = await checkOtpCooldown({
+    req,
+    adminServices,
+    rateKey,
+    rateCookieName: 'edupy_otp_rl',
+    identifier: uid
+  });
+
+  if (cooldown.limited) {
+    res.status(429).json({
+      ok: false,
+      code: 'otp/rate-limited',
+      retryAfterSeconds: cooldown.retryAfterSeconds,
+      error: `Please wait ${cooldown.retryAfterSeconds}s before requesting a new verification code.`
+    });
+    return;
   }
 
   try {
-    await sendLoginOtpMail({
-      to: verifiedEmail,
-      otp,
-      userName: displayName,
-      expiresMinutes: 5
+    const challenge = await createAndSendOtpChallenge({
+      req,
+      res,
+      adminServices,
+      purpose: 'login',
+      uid,
+      email: verifiedEmail,
+      displayName,
+      rateKey,
+      rateCookieName: 'edupy_otp_rl',
+      metaCookieName: 'edupy_otp_meta',
+      rateIdentifier: uid
+    });
+
+    res.status(200).json({
+      ok: true,
+      otpRequired: true,
+      ...challenge
     });
   } catch (mailErr) {
     console.error('sendLoginOtpMail error:', mailErr);
-    if (challengeRef) {
-      try {
-        await challengeRef.delete();
-        await adminServices.db.collection('otp_rate_limits').doc(`login_${uid}`).delete();
-      } catch (_) {}
-    }
     res.status(502).json({
       ok: false,
       code: 'mailer/send-failed',
       error: 'Failed to send verification code to your Gmail. Please check server Gmail SMTP settings.'
     });
-    return;
   }
-
-  const tokenPayload = useDbMode
-    ? { cid: challengeId, uid, email: verifiedEmail, exp: expiresAt, mode: 'db' }
-    : { cid: challengeId, uid, email: verifiedEmail, otpHash, exp: expiresAt, mode: 'stateless' };
-
-  const challengeToken = signPayload(tokenPayload);
-
-  setSignedCookie(res, req, 'edupy_otp_rl', { uid, lastSentAt: now }, Math.ceil(RESEND_COOLDOWN_MS / 1000));
-  if (!useDbMode) {
-    setSignedCookie(
-      res,
-      req,
-      'edupy_otp_meta',
-      { cid: challengeId, attempts: 0, used: false, exp: expiresAt },
-      Math.ceil(OTP_TTL_MS / 1000)
-    );
-  }
-
-  res.status(200).json({
-    ok: true,
-    challengeToken,
-    maskedEmail: maskEmail(verifiedEmail),
-    expiresInSeconds: Math.floor(OTP_TTL_MS / 1000),
-    resendAfterSeconds: Math.floor(RESEND_COOLDOWN_MS / 1000)
-  });
 }
 
 async function handleVerifyOtp(req, res, body) {
   const challengeToken = String(body.challengeToken || '');
   const otp = String(body.otp || '').replace(/\s+/g, '');
-
-  if (!/^\d{6}$/.test(otp)) {
-    res.status(400).json({
-      ok: false,
-      code: 'otp/invalid-format',
-      error: 'Please enter a valid 6-digit numeric verification code.'
-    });
-    return;
-  }
-
-  const payload = verifySignedPayload(challengeToken);
-  if (!payload || !payload.cid || !payload.uid || !payload.exp) {
-    res.status(401).json({
-      ok: false,
-      code: 'otp/invalid-token',
-      error: 'Verification session is invalid. Please sign in again.'
-    });
-    return;
-  }
-
-  if (Date.now() > payload.exp) {
-    res.status(401).json({
-      ok: false,
-      code: 'otp/expired',
-      error: 'Verification code has expired. Please request a new code.'
-    });
-    return;
-  }
-
   const adminServices = getAdminServices();
-  let customToken = null;
 
-  if (payload.mode === 'db') {
-    if (!adminServices.configured) {
-      res.status(503).json({
-        ok: false,
-        error: 'Verification service temporarily unavailable. Please try again.'
-      });
-      return;
-    }
+  const verified = await verifyOtpChallenge({
+    req,
+    res,
+    adminServices,
+    expectedPurpose: 'login',
+    challengeToken,
+    otp,
+    metaCookieName: 'edupy_otp_meta'
+  });
 
-    const challengeRef = adminServices.db.collection('otp_challenges').doc(payload.cid);
-    const txResult = await adminServices.db.runTransaction(async (tx) => {
-      const snap = await tx.get(challengeRef);
-      if (!snap.exists) {
-        return { ok: false, status: 401, code: 'otp/invalid-token', error: 'Verification session expired. Please sign in again.' };
-      }
-
-      const data = snap.data();
-      if (data.uid !== payload.uid) {
-        return { ok: false, status: 401, code: 'otp/invalid-token', error: 'Verification session mismatch.' };
-      }
-      if (data.used) {
-        return { ok: false, status: 401, code: 'otp/already-used', error: 'This code has already been used. Please request a new code.' };
-      }
-      if (Date.now() > data.expiresAt) {
-        return { ok: false, status: 401, code: 'otp/expired', error: 'Verification code has expired. Please request a new code.' };
-      }
-      if (data.attempts >= (data.maxAttempts || MAX_OTP_ATTEMPTS)) {
-        return { ok: false, status: 429, code: 'otp/max-attempts', error: 'Too many wrong attempts. Please request a new verification code.' };
-      }
-
-      if (!verifyOtpHash(payload.cid, otp, data.otpHash)) {
-        const nextAttempts = (data.attempts || 0) + 1;
-        const maxAttempts = data.maxAttempts || MAX_OTP_ATTEMPTS;
-        tx.update(challengeRef, { attempts: nextAttempts });
-        const remaining = Math.max(0, maxAttempts - nextAttempts);
-        return {
-          ok: false,
-          status: remaining === 0 ? 429 : 401,
-          code: remaining === 0 ? 'otp/max-attempts' : 'otp/wrong-code',
-          error:
-            remaining === 0
-              ? 'Too many incorrect attempts. Please request a new verification code.'
-              : `Incorrect code. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`
-        };
-      }
-
-      tx.update(challengeRef, {
-        used: true,
-        verifiedAt: Date.now()
-      });
-      return { ok: true };
+  if (!verified.ok) {
+    res.status(verified.status).json({
+      ok: false,
+      code: verified.code,
+      error: verified.error
     });
+    return;
+  }
 
-    if (!txResult.ok) {
-      res.status(txResult.status).json({
-        ok: false,
-        code: txResult.code,
-        error: txResult.error
-      });
-      return;
-    }
-
+  let customToken = null;
+  if (adminServices.configured && verified.uid) {
     try {
-      await adminServices.auth.updateUser(payload.uid, { emailVerified: true });
+      await adminServices.auth.updateUser(verified.uid, { emailVerified: true });
     } catch (updateErr) {
       console.warn('Could not mark Firebase emailVerified:', updateErr.message);
     }
 
     try {
-      await adminServices.db.collection('users').doc(payload.uid).set(
+      await adminServices.db.collection('users').doc(verified.uid).set(
         {
           emailVerified: true,
           lastOtpVerifiedAt: adminServices.admin.firestore.FieldValue.serverTimestamp()
@@ -381,78 +296,26 @@ async function handleVerifyOtp(req, res, body) {
     }
 
     try {
-      customToken = await adminServices.auth.createCustomToken(payload.uid);
+      customToken = await adminServices.auth.createCustomToken(verified.uid);
     } catch (tokenErr) {
       console.warn('createCustomToken warning (falling back to credential sign-in):', tokenErr.message);
       customToken = null;
     }
-  } else {
-    const cookies = parseCookies(req);
-    const meta = verifySignedPayload(cookies.edupy_otp_meta);
-    const sameChallenge = meta && meta.cid === payload.cid;
-    const currentAttempts = sameChallenge ? (meta.attempts || 0) : 0;
-
-    if (sameChallenge && meta.used) {
-      res.status(401).json({
-        ok: false,
-        code: 'otp/already-used',
-        error: 'This code has already been used. Please request a new code.'
-      });
-      return;
-    }
-
-    if (currentAttempts >= MAX_OTP_ATTEMPTS) {
-      res.status(429).json({
-        ok: false,
-        code: 'otp/max-attempts',
-        error: 'Too many wrong attempts. Please request a new verification code.'
-      });
-      return;
-    }
-
-    if (!verifyOtpHash(payload.cid, otp, payload.otpHash)) {
-      const nextAttempts = currentAttempts + 1;
-      const remaining = Math.max(0, MAX_OTP_ATTEMPTS - nextAttempts);
-      setSignedCookie(
-        res,
-        req,
-        'edupy_otp_meta',
-        { cid: payload.cid, attempts: nextAttempts, used: false, exp: payload.exp },
-        Math.max(1, Math.ceil((payload.exp - Date.now()) / 1000))
-      );
-      res.status(remaining === 0 ? 429 : 401).json({
-        ok: false,
-        code: remaining === 0 ? 'otp/max-attempts' : 'otp/wrong-code',
-        error:
-          remaining === 0
-            ? 'Too many incorrect attempts. Please request a new verification code.'
-            : `Incorrect code. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`
-      });
-      return;
-    }
-
-    setSignedCookie(
-      res,
-      req,
-      'edupy_otp_meta',
-      { cid: payload.cid, attempts: currentAttempts, used: true, exp: payload.exp },
-      Math.max(1, Math.ceil((payload.exp - Date.now()) / 1000))
-    );
   }
 
   setSignedCookie(
     res,
     req,
     'edupy_otp_verified',
-    { uid: payload.uid, email: payload.email, verifiedAt: Date.now() },
+    { uid: verified.uid, email: verified.email, verifiedAt: Date.now() },
     12 * 60 * 60
   );
 
   res.status(200).json({
     ok: true,
     verified: true,
-    uid: payload.uid,
-    email: payload.email,
+    uid: verified.uid,
+    email: verified.email,
     customToken
   });
 }

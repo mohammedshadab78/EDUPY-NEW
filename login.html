@@ -541,7 +541,7 @@
       <form id="loginForm" method="POST" aria-labelledby="login-heading">
         <div class="form-group">
           <label class="form-label" for="email">Email Address <span aria-hidden="true">*</span></label>
-          <span id="email-hint" class="field-hint">We'll send a 6-digit OTP to this Gmail address to verify authenticity.</span>
+          <span id="email-hint" class="field-hint">Format: you@gmail.com</span>
           <input
             class="input-field"
             type="email"
@@ -593,7 +593,7 @@
         </div>
 
         <button class="btn-submit" type="submit" id="submitBtn">
-          <span>📧 Continue with Gmail OTP</span>
+          <span>🔑 Sign In</span>
         </button>
       </form>
 
@@ -615,12 +615,12 @@
       </div>
     </div>
 
-    <!-- STEP 2: Gmail 6-Digit OTP Verification -->
+    <!-- STEP 2: One-Time Gmail 6-Digit OTP Verification (for unverified accounts only) -->
     <div id="otpStep" hidden>
       <div class="header-text">
-        <span class="step-badge">Step 2 of 2 · Email Authenticity</span>
-        <h2 id="otpHeading" tabindex="-1">Enter Gmail OTP</h2>
-        <p>Check your inbox (and spam folder) for the 6-digit verification code sent to:</p>
+        <span class="step-badge">One-Time Email Verification</span>
+        <h2 id="otpHeading" tabindex="-1">Verify Your Gmail</h2>
+        <p>Your account hasn't been email-verified yet. Enter this one-time code — future logins won't ask for an OTP.</p>
         <div class="email-target-pill" id="maskedEmailPill"></div>
       </div>
 
@@ -932,7 +932,25 @@
       return data;
     }
 
-    // Step 1: Verify Email/Password & Send Gmail OTP
+    async function completeFirebaseSignIn(customToken, email, password) {
+      await window.firebaseReady;
+
+      let signedIn = false;
+      if (customToken) {
+        try {
+          await window.auth.signInWithCustomToken(customToken);
+          signedIn = true;
+        } catch (customErr) {
+          console.warn('Custom token sign-in fallback:', customErr);
+        }
+      }
+
+      if (!signedIn) {
+        await window.auth.signInWithEmailAndPassword(email, password);
+      }
+    }
+
+    // Step 1: Verify Email/Password; sign straight in if already verified, else one-time OTP
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       hideAlert();
@@ -948,22 +966,29 @@
 
       submitBtn.disabled = true;
       const origHtml = submitBtn.innerHTML;
-      submitBtn.innerHTML = '⏳ Verifying & sending OTP...';
+      submitBtn.innerHTML = '⏳ Signing in...';
 
       try {
         const otpResult = await requestLoginOtp(email, password);
+        if (!otpResult.otpRequired) {
+          submitBtn.innerHTML = '✅ Opening Dashboard...';
+          await completeFirebaseSignIn(otpResult.customToken, email, password);
+          return;
+        }
+
         pendingAuth.email = email;
         pendingAuth.password = password;
         enterOtpStep(otpResult);
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origHtml;
       } catch (error) {
         console.error('Login Step 1 error:', error);
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origHtml;
         showAlert(error.message || 'Sign in failed. Please check your credentials.');
         if (error.code === 'auth/invalid-credential') {
           passwordInput.focus();
         }
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = origHtml;
       }
     });
 
@@ -1002,21 +1027,7 @@
         verifyOtpBtn.innerHTML = '✅ Verified! Opening Dashboard...';
         stopTimers();
 
-        await window.firebaseReady;
-
-        let signedIn = false;
-        if (data.customToken) {
-          try {
-            await window.auth.signInWithCustomToken(data.customToken);
-            signedIn = true;
-          } catch (customErr) {
-            console.warn('Custom token sign-in fallback:', customErr);
-          }
-        }
-
-        if (!signedIn) {
-          await window.auth.signInWithEmailAndPassword(pendingAuth.email, pendingAuth.password);
-        }
+        await completeFirebaseSignIn(data.customToken, pendingAuth.email, pendingAuth.password);
 
         pendingAuth.password = '';
         pendingAuth.challengeToken = '';
@@ -1044,6 +1055,11 @@
 
       try {
         const otpResult = await requestLoginOtp(pendingAuth.email, pendingAuth.password);
+        if (!otpResult.otpRequired) {
+          stopTimers();
+          await completeFirebaseSignIn(otpResult.customToken, pendingAuth.email, pendingAuth.password);
+          return;
+        }
         pendingAuth.challengeToken = otpResult.challengeToken;
         otpInput.value = '';
         startTimers(otpResult.expiresInSeconds, otpResult.resendAfterSeconds);
