@@ -26,7 +26,8 @@ const PUBLIC_PAGES = [
   '/index.html',
   '/login.html',
   '/register.html',
-  '/forgot-password.html'
+  '/forgot-password.html',
+  '/reset-password.html'
 ];
 
 // Determine if the current page is public

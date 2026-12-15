@@ -1,0 +1,10 @@
+{
+  "name": "edupy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EduPy - Visual Python Learning Platform & Interactive IDE",
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "nodemailer": "^10.6.7"
+  }
+}
