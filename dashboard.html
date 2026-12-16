@@ -1426,6 +1426,10 @@
               <span class="practice-count">IDE</span>
               <span class="practice-label">Open Python Editor →</span>
             </a>
+            <a href="challenges.html" class="practice-link" style="grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; background: linear-gradient(135deg, rgba(108, 99, 255, 0.08), rgba(78, 205, 196, 0.08));">
+              <span class="practice-label" style="color: var(--text);">⚡ Auto-Graded Coding Challenges →</span>
+              <span class="practice-count" id="hubChallengesCount">0</span>
+            </a>
           </div>
         </section>
       </aside>
@@ -1664,6 +1668,7 @@
       const readItems = Array.isArray(data.readItems) ? data.readItems : [];
       const bookmarks = Array.isArray(data.bookmarks) ? data.bookmarks : [];
       const solvedPuzzles = Array.isArray(data.solvedPuzzles) ? data.solvedPuzzles : [];
+      const solvedChallenges = Array.isArray(data.solvedChallenges) ? data.solvedChallenges : [];
       const projects = (data.projects && typeof data.projects === 'object') ? data.projects : {};
       const projectsCount = Object.values(projects).filter(Boolean).length;
 
@@ -1681,14 +1686,16 @@
       document.getElementById('notesReadVal').textContent = String(readItems.length);
       document.getElementById('bookmarksHint').textContent = `${bookmarks.length} bookmarked`;
 
-      const totalPractice = solvedPuzzles.length + projectsCount;
+      const totalPractice = solvedPuzzles.length + solvedChallenges.length + projectsCount;
       document.getElementById('practiceVal').textContent = String(totalPractice);
-      document.getElementById('practiceHint').textContent = `${solvedPuzzles.length} puzzles · ${projectsCount} visualizers`;
+      document.getElementById('practiceHint').textContent = `${solvedPuzzles.length} puzzles · ${solvedChallenges.length} challenges · ${projectsCount} visualizers`;
 
       // Practice hub sidebar counts
       document.getElementById('hubPuzzlesCount').textContent = String(solvedPuzzles.length);
       document.getElementById('hubProjectsCount').textContent = String(projectsCount);
       document.getElementById('hubBookmarksCount').textContent = String(bookmarks.length);
+      const hubChallengesEl = document.getElementById('hubChallengesCount');
+      if (hubChallengesEl) hubChallengesEl.textContent = String(solvedChallenges.length);
     }
 
     function renderCurriculumLevels(data) {

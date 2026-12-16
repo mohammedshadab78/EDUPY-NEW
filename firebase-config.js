@@ -342,6 +342,12 @@ function rebuildNavbarLinks(user) {
       icon: `<svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/></svg>`
     },
     {
+      id: 'challenges',
+      href: 'challenges.html',
+      label: 'Challenges',
+      icon: `<svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
+    },
+    {
       id: 'projects',
       href: 'projects.html',
       label: 'Visualizer',
@@ -1825,6 +1831,30 @@ async function seedProjectData(force = false) {
         });
       }
       console.log("Puzzles seeding complete!");
+    }
+
+    // 4. Check Coding Challenges
+    if (typeof window !== "undefined" && window.EduPyChallenges && Array.isArray(window.EduPyChallenges.DEFAULT_CHALLENGES)) {
+      const chSnap = force ? { empty: true } : await window.db.collection('challenges').limit(1).get();
+      if (chSnap.empty) {
+        console.log("Seeding default coding challenges to Firestore...");
+        for (const ch of window.EduPyChallenges.DEFAULT_CHALLENGES) {
+          await window.db.collection('challenges').doc(ch.id).set({
+            id: ch.id,
+            levelId: ch.levelId,
+            order: ch.order,
+            title: ch.title,
+            difficulty: ch.difficulty,
+            xpReward: ch.xpReward,
+            description: ch.description,
+            starterCode: ch.starterCode,
+            hint: ch.hint,
+            tests: ch.tests,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+        console.log("Challenges seeding complete!");
+      }
     }
   } catch (err) {
     console.error("Database seeding failed:", err);

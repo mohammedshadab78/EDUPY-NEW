@@ -626,6 +626,7 @@
       <button class="tab-btn" onclick="switchTab('questions')">📝 MCQ Manager</button>
       <button class="tab-btn" onclick="switchTab('projects')">🎬 Projects Manager</button>
       <button class="tab-btn" onclick="switchTab('puzzles')">🧩 Puzzle Manager</button>
+      <button class="tab-btn" onclick="switchTab('challenges')">⚡ Challenge Manager</button>
       <button class="tab-btn" onclick="switchTab('users')">👥 Users Manager</button>
       <button class="tab-btn" onclick="switchTab('materials')">📂 Study Materials</button>
     </div>
@@ -993,6 +994,94 @@
       </div>
     </div>
 
+    <!-- ── TAB CONTENT: CODING CHALLENGES ── -->
+    <div id="tab-challenges" class="tab-content">
+      <div class="admin-grid">
+        <section class="panel">
+          <h2 class="panel-title">⚡ Add Coding Challenge</h2>
+          <form id="challengeForm">
+            <div class="form-group">
+              <label class="form-label" for="chId">Challenge ID (unique slug)</label>
+              <input class="input-field" type="text" id="chId" placeholder="e.g. ch7-reverse-str" required>
+            </div>
+            <div class="options-group">
+              <div class="form-group">
+                <label class="form-label" for="chLevelId">Level</label>
+                <select class="select-field" id="chLevelId" required>
+                  <option value="L1">L1: Beginner</option>
+                  <option value="L2">L2: Conditionals</option>
+                  <option value="L3">L3: Strings &amp; Lists</option>
+                  <option value="L4">L4: Loops</option>
+                  <option value="L5">L5: Functions</option>
+                  <option value="L6">L6: Advanced</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="chOrder">Display Order</label>
+                <input class="input-field" type="number" id="chOrder" value="7" min="1" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="chTitle">Challenge Title</label>
+              <input class="input-field" type="text" id="chTitle" placeholder="e.g. Reverse a String" required>
+            </div>
+            <div class="options-group">
+              <div class="form-group">
+                <label class="form-label" for="chDifficulty">Difficulty</label>
+                <select class="select-field" id="chDifficulty" required>
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Master">Master</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="chXp">XP Reward</label>
+                <input class="input-field" type="number" id="chXp" value="40" min="5" max="1000" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="chDescription">Problem Statement</label>
+              <textarea class="textarea-field" id="chDescription" placeholder="Describe the function signature and requirements..." style="height: 85px;" required></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="chStarterCode">Starter Code</label>
+              <textarea class="textarea-field" id="chStarterCode" placeholder="def solve(x):&#10;    pass" style="height: 95px; font-family:'JetBrains Mono', monospace;" required></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="chHint">Hint</label>
+              <input class="input-field" type="text" id="chHint" placeholder="Helpful tip without spoiling the answer">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="chTestsJson">Test Cases (JSON Array)</label>
+              <textarea class="textarea-field" id="chTestsJson" style="height: 145px; font-family:'JetBrains Mono', monospace;" required>[
+  {"name": "Basic check", "mode": "expr", "call": "solve(2)", "expected": "4", "hidden": false},
+  {"name": "Edge case", "mode": "expr", "call": "solve(0)", "expected": "0", "hidden": true}
+]</textarea>
+            </div>
+            <button class="btn-action" type="submit" id="chSubBtn">
+              <span>⚡ Save Challenge</span>
+            </button>
+          </form>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">📂 Registered Coding Challenges</h2>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Challenge</th>
+                <th>Tests &amp; XP</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="challenges-list-body">
+              <!-- Loaded dynamically -->
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+
   </div>
 
   <!-- ── MODAL: EDIT MCQ ── -->
@@ -1122,6 +1211,71 @@
     </div>
   </div>
 
+  <!-- ── MODAL: EDIT CODING CHALLENGE ── -->
+  <div class="modal-overlay" id="edit-ch-modal">
+    <div class="modal-window">
+      <button class="modal-close-btn" onclick="closeModal('edit-ch-modal')">&times;</button>
+      <h3 class="panel-title">✏️ Edit Coding Challenge</h3>
+      <form id="editChallengeForm">
+        <input type="hidden" id="editChDocId">
+        <div class="options-group">
+          <div class="form-group">
+            <label class="form-label" for="editChLevelId">Level</label>
+            <select class="select-field" id="editChLevelId" required>
+              <option value="L1">L1</option>
+              <option value="L2">L2</option>
+              <option value="L3">L3</option>
+              <option value="L4">L4</option>
+              <option value="L5">L5</option>
+              <option value="L6">L6</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editChOrder">Order</label>
+            <input class="input-field" type="number" id="editChOrder" min="1" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editChTitle">Title</label>
+          <input class="input-field" type="text" id="editChTitle" required>
+        </div>
+        <div class="options-group">
+          <div class="form-group">
+            <label class="form-label" for="editChDifficulty">Difficulty</label>
+            <select class="select-field" id="editChDifficulty" required>
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Master">Master</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editChXp">XP Reward</label>
+            <input class="input-field" type="number" id="editChXp" min="5" max="1000" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editChDescription">Problem Statement</label>
+          <textarea class="textarea-field" id="editChDescription" style="height: 85px;" required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editChStarterCode">Starter Code</label>
+          <textarea class="textarea-field" id="editChStarterCode" style="height: 95px; font-family:'JetBrains Mono', monospace;" required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editChHint">Hint</label>
+          <input class="input-field" type="text" id="editChHint">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editChTestsJson">Test Cases (JSON Array)</label>
+          <textarea class="textarea-field" id="editChTestsJson" style="height: 145px; font-family:'JetBrains Mono', monospace;" required></textarea>
+        </div>
+        <button class="btn-action" type="submit" id="editChSubBtn">
+          <span>💾 Save Changes</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer class="footer">
     <span>Made with 💜 by Mohammed Shadab · EduPy Admin</span>
@@ -1139,6 +1293,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="edupy-challenges.js"></script>
   <script src="firebase-config.js"></script>
 
   <script>
@@ -1157,6 +1312,7 @@
     let questionsCache = [];
     let projectsCache = [];
     let puzzlesCache = [];
+    let challengesCache = [];
     let materialsCache = [];
 
     // Security check - verify if role is admin
@@ -1211,6 +1367,7 @@
       else if (tabName === 'questions') loadQuestions();
       else if (tabName === 'projects') loadProjects();
       else if (tabName === 'puzzles') loadPuzzles();
+      else if (tabName === 'challenges') loadChallenges();
       else if (tabName === 'users') loadUsers();
       else if (tabName === 'materials') loadMaterials();
     }
@@ -1328,7 +1485,7 @@
     }
 
     async function triggerManualSeed() {
-      if (confirm("This will write the default 72 MCQ Questions, 6 Code Puzzles, and 3 Visualizers into Firestore. Continue?")) {
+      if (confirm("This will write the default 72 MCQ Questions, 6 Code Puzzles, 6 Coding Challenges, and 3 Visualizers into Firestore. Continue?")) {
         try {
           showAdminToast("⏳ Seeding database...");
           await window.seedProjectData(true); // force seed
@@ -1336,6 +1493,7 @@
           loadQuestions();
           if (typeof loadProjects === 'function') loadProjects();
           if (typeof loadPuzzles === 'function') loadPuzzles();
+          if (typeof loadChallenges === 'function') loadChallenges();
           if (typeof loadAnalytics === 'function') loadAnalytics();
         } catch (err) {
           showAdminToast("❌ Seeding failed: " + err.message);
@@ -1799,6 +1957,210 @@
         showAdminToast("✅ Code puzzle removed!");
         loadPuzzles();
       } catch(err) {
+        showAdminToast("❌ Deletion failed: " + err.message);
+      }
+    }
+
+    // ── TAB: CODING CHALLENGES CRUD ──
+    function parseChallengeTestsInput(rawJson) {
+      let parsed;
+      try {
+        parsed = JSON.parse(rawJson);
+      } catch (e) {
+        throw new Error("Test Cases must be valid JSON array: " + e.message);
+      }
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        throw new Error("Provide at least 1 test case inside the JSON array.");
+      }
+      return parsed.map((t, idx) => ({
+        name: String(t.name || `Test #${idx + 1}`),
+        mode: t.mode === "stdout" ? "stdout" : "expr",
+        call: t.call !== undefined ? String(t.call) : "",
+        inputs: Array.isArray(t.inputs) ? t.inputs.map(String) : [],
+        expected: String(t.expected ?? ""),
+        hidden: Boolean(t.hidden)
+      }));
+    }
+
+    async function loadChallenges() {
+      await window.firebaseReady;
+      const tbody = document.getElementById('challenges-list-body');
+      if (!tbody) return;
+      tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;">⏳ Loading challenges...</td></tr>`;
+
+      try {
+        const snap = await window.db.collection('challenges').get();
+        challengesCache = [];
+        snap.forEach(doc => {
+          const ch = doc.data();
+          ch.docId = doc.id;
+          challengesCache.push(ch);
+        });
+        challengesCache.sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+
+        tbody.innerHTML = '';
+        if (challengesCache.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;">No challenges seeded yet. Click Trigger Manual Seed or add one here.</td></tr>`;
+          return;
+        }
+
+        challengesCache.forEach(ch => {
+          const tests = Array.isArray(ch.tests) ? ch.tests : (Array.isArray(ch.testCases) ? ch.testCases : []);
+          const hiddenCount = tests.filter(t => t.hidden).length;
+          const visibleCount = tests.length - hiddenCount;
+
+          const tr = document.createElement('tr');
+          const td1 = document.createElement('td');
+          const strong = document.createElement('strong');
+          strong.textContent = ch.title || '';
+          const sub = document.createElement('div');
+          sub.style.cssText = 'font-size:0.72rem;color:var(--muted);';
+          sub.textContent = `${ch.levelId || 'L1'} · ${ch.difficulty || 'Beginner'} · ${ch.id || ch.docId}`;
+          td1.append(strong, sub);
+
+          const td2 = document.createElement('td');
+          const xpSpan = document.createElement('span');
+          xpSpan.className = 'level-badge';
+          xpSpan.textContent = `+${Number(ch.xpReward ?? ch.xp ?? 30)} XP`;
+          const countDiv = document.createElement('div');
+          countDiv.style.cssText = 'font-size:0.74rem;color:var(--muted);margin-top:3px;';
+          countDiv.textContent = `${visibleCount} visible · ${hiddenCount} hidden`;
+          td2.append(xpSpan, countDiv);
+
+          const td3 = document.createElement('td');
+          const actionsWrap = document.createElement('div');
+          actionsWrap.style.cssText = 'display:flex;gap:4px;';
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn-table edit';
+          editBtn.textContent = '✏️ Edit';
+          editBtn.addEventListener('click', () => openEditChallengeModal(ch.docId));
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-table delete';
+          delBtn.textContent = '🗑️ Delete';
+          delBtn.addEventListener('click', () => deleteChallenge(ch.docId));
+          actionsWrap.append(editBtn, delBtn);
+          td3.appendChild(actionsWrap);
+
+          tr.append(td1, td2, td3);
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error("Error loading challenges:", err);
+        tbody.innerHTML = `<tr><td colspan="3" style="color:var(--coral-dk);text-align:center;">Failed to load challenges.</td></tr>`;
+      }
+    }
+
+    const challengeForm = document.getElementById('challengeForm');
+    if (challengeForm) {
+      challengeForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const chSubBtn = document.getElementById('chSubBtn');
+        const rawId = document.getElementById('chId').value.trim();
+        const id = rawId.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
+        if (!id) {
+          showAdminToast("❌ Please enter a valid Challenge ID (letters/numbers).");
+          return;
+        }
+        const levelId = document.getElementById('chLevelId').value;
+        const order = Number(document.getElementById('chOrder').value) || 1;
+        const title = document.getElementById('chTitle').value.trim();
+        const difficulty = document.getElementById('chDifficulty').value;
+        const xpReward = Number(document.getElementById('chXp').value) || 30;
+        const description = document.getElementById('chDescription').value.trim();
+        const starterCode = document.getElementById('chStarterCode').value;
+        const hint = document.getElementById('chHint').value.trim();
+
+        let tests;
+        try {
+          tests = parseChallengeTestsInput(document.getElementById('chTestsJson').value);
+        } catch (parseErr) {
+          showAdminToast("❌ " + parseErr.message);
+          return;
+        }
+
+        chSubBtn.disabled = true;
+        try {
+          await window.db.collection('challenges').doc(id).set({
+            id, levelId, order, title, difficulty, xpReward, description, starterCode, hint, tests,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          showAdminToast("✅ Coding challenge saved!");
+          challengeForm.reset();
+          loadChallenges();
+        } catch (err) {
+          showAdminToast("❌ Failed to save challenge: " + err.message);
+        } finally {
+          chSubBtn.disabled = false;
+        }
+      });
+    }
+
+    function openEditChallengeModal(docId) {
+      const ch = challengesCache.find(c => c.docId === docId);
+      if (!ch) return;
+      document.getElementById('editChDocId').value = ch.docId;
+      document.getElementById('editChLevelId').value = ch.levelId || 'L1';
+      document.getElementById('editChOrder').value = ch.order || 1;
+      document.getElementById('editChTitle').value = ch.title || '';
+      document.getElementById('editChDifficulty').value = ch.difficulty || 'Beginner';
+      document.getElementById('editChXp').value = ch.xpReward ?? ch.xp ?? 30;
+      document.getElementById('editChDescription').value = ch.description || '';
+      document.getElementById('editChStarterCode').value = ch.starterCode || '';
+      document.getElementById('editChHint').value = ch.hint || '';
+      const tests = Array.isArray(ch.tests) ? ch.tests : (Array.isArray(ch.testCases) ? ch.testCases : []);
+      document.getElementById('editChTestsJson').value = JSON.stringify(tests, null, 2);
+      openModal('edit-ch-modal');
+    }
+
+    const editChallengeForm = document.getElementById('editChallengeForm');
+    if (editChallengeForm) {
+      editChallengeForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const docId = document.getElementById('editChDocId').value;
+        const levelId = document.getElementById('editChLevelId').value;
+        const order = Number(document.getElementById('editChOrder').value) || 1;
+        const title = document.getElementById('editChTitle').value.trim();
+        const difficulty = document.getElementById('editChDifficulty').value;
+        const xpReward = Number(document.getElementById('editChXp').value) || 30;
+        const description = document.getElementById('editChDescription').value.trim();
+        const starterCode = document.getElementById('editChStarterCode').value;
+        const hint = document.getElementById('editChHint').value.trim();
+
+        let tests;
+        try {
+          tests = parseChallengeTestsInput(document.getElementById('editChTestsJson').value);
+        } catch (parseErr) {
+          showAdminToast("❌ " + parseErr.message);
+          return;
+        }
+
+        const btn = document.getElementById('editChSubBtn');
+        btn.disabled = true;
+        try {
+          await window.db.collection('challenges').doc(docId).update({
+            levelId, order, title, difficulty, xpReward, description, starterCode, hint, tests,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          showAdminToast("✅ Coding challenge updated!");
+          closeModal('edit-ch-modal');
+          loadChallenges();
+        } catch (err) {
+          showAdminToast("❌ Failed to update challenge: " + err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
+
+    async function deleteChallenge(docId) {
+      if (!confirm("Are you sure you want to delete this coding challenge?")) return;
+      try {
+        await window.db.collection('challenges').doc(docId).delete();
+        showAdminToast("✅ Challenge removed!");
+        loadChallenges();
+      } catch (err) {
         showAdminToast("❌ Deletion failed: " + err.message);
       }
     }

@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>EduPy – Auto-Graded Python Coding Challenges</title>
+  <link rel="icon" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- CodeMirror -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/monokai.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+  <!-- Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --purple: #6C63FF;
+      --purple-dk: #4B44CC;
+      --coral: #FF6B6B;
+      --coral-dk: #CC4444;
+      --mint: #14B8A6;
+      --mint-dk: #0F766E;
+      --gold: #F5A623;
+      --gold-dk: #B45309;
+      --bg: #F4F7FD;
+      --card: #FFFFFF;
+      --text: #1E1B4B;
+      --muted: #5B5B7A;
+      --border: rgba(108, 99, 255, 0.16);
+      --shadow: 0 8px 24px rgba(30, 27, 75, 0.06), 0 2px 0 rgba(108, 99, 255, 0.09);
+      --r-xl: 20px;
+      --r-lg: 14px;
+      --r-md: 10px;
+      --code-bg: #111827;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button { cursor: pointer; font-family: inherit; }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(244, 247, 253, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.7rem 1.5rem;
+      gap: 0.6rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      text-decoration: none;
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .logo-icon {
+      background: linear-gradient(135deg, var(--purple), var(--coral));
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #fff;
+      box-shadow: 0 3px 0 var(--purple-dk);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      padding: 0.38rem 0.9rem;
+      border-radius: 40px;
+      font-weight: 600;
+      text-decoration: none;
+      background: rgba(108, 99, 255, 0.09);
+      color: var(--purple);
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: none;
+      transition: 0.18s;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--purple);
+      color: #fff;
+    }
+
+    /* ── LAYOUT ── */
+    .app-container {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.6rem 1.4rem 2.5rem;
+      flex-grow: 1;
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .app-container {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+      }
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .panel-card {
+      background: var(--card);
+      border-radius: var(--r-xl);
+      padding: 1.25rem;
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .progress-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .summary-stat {
+      background: rgba(108, 99, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 0.65rem 0.75rem;
+    }
+
+    .summary-val {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--purple-dk);
+      display: block;
+    }
+
+    .summary-lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .level-filter-row {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+
+    .filter-pill {
+      min-inline-size: 28px;
+      min-block-size: 26px;
+      padding: 0.22rem 0.58rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .filter-pill[aria-pressed="true"] {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #fff;
+    }
+
+    .challenge-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    .challenge-item {
+      width: 100%;
+      text-align: left;
+      background: #F9FAFE;
+      border: 1.5px solid transparent;
+      border-radius: var(--r-lg);
+      padding: 0.75rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      transition: transform 0.14s, border-color 0.14s, background 0.14s;
+    }
+
+    .challenge-item:hover {
+      border-color: var(--purple);
+      background: #fff;
+      transform: translateY(-1px);
+    }
+
+    .challenge-item.active {
+      background: #F0EFFF;
+      border-color: var(--purple);
+    }
+
+    .challenge-item.solved {
+      border-left: 4px solid var(--mint);
+    }
+
+    .ch-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .ch-item-title {
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .ch-item-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.16rem 0.52rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .chip.level { background: rgba(108, 99, 255, 0.12); color: var(--purple-dk); }
+    .chip.xp { background: rgba(245, 166, 35, 0.16); color: var(--gold-dk); }
+    .chip.diff-Beginner { background: rgba(20, 184, 166, 0.14); color: var(--mint-dk); }
+    .chip.diff-Intermediate { background: rgba(59, 130, 246, 0.14); color: #1D4ED8; }
+    .chip.diff-Master { background: rgba(255, 107, 107, 0.14); color: var(--coral-dk); }
+
+    /* ── WORKSPACE ── */
+    .workspace-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      min-width: 0;
+    }
+
+    .prompt-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.8rem;
+    }
+
+    .prompt-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 0.35rem;
+    }
+
+    .prompt-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .prompt-desc {
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: #312E5B;
+      margin-bottom: 1rem;
+    }
+
+    .prompt-desc code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85em;
+      background: rgba(108, 99, 255, 0.1);
+      color: var(--purple-dk);
+      padding: 0.1rem 0.38rem;
+      border-radius: 5px;
+    }
+
+    .samples-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .sample-box {
+      background: #F8FAFC;
+      border: 1px solid rgba(108, 99, 255, 0.14);
+      border-radius: var(--r-md);
+      padding: 0.65rem 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.77rem;
+      line-height: 1.5;
+    }
+
+    .sample-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+    }
+
+    /* ── EDITOR CARD ── */
+    .editor-card {
+      background: #0F172A;
+      border-radius: var(--r-xl);
+      overflow: hidden;
+      border: 1.5px solid #1E293B;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
+    }
+
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.75rem 1rem;
+      background: #111C33;
+      border-bottom: 1px solid #1E293B;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-submit {
+      min-block-size: 32px;
+      padding: 0.48rem 1.1rem;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #22D472, #16A34A);
+      color: #032210;
+      font-weight: 800;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      box-shadow: 0 4px 12px rgba(34, 212, 114, 0.28);
+    }
+
+    .btn-submit:hover { filter: brightness(1.06); }
+    .btn-submit[aria-disabled="true"] { opacity: 0.65; cursor: progress; }
+
+    .btn-tool-dark {
+      min-inline-size: 28px;
+      min-block-size: 30px;
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #2A3A5C;
+      background: #172540;
+      color: #CBD5E1;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .btn-tool-dark:hover { background: #1E3154; color: #fff; }
+    .btn-tool-dark[aria-pressed="true"] {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #38BDF8;
+    }
+
+    .CodeMirror {
+      font-family: 'JetBrains Mono', monospace !important;
+      font-size: 13.5px !important;
+      height: 290px;
+      line-height: 1.6;
+      background: #0B1120 !important;
+    }
+    .CodeMirror-gutters { background: #0B1120 !important; border-right: 1px solid #1E293B !important; }
+
+    /* ── RESULTS PANEL ── */
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.9rem;
+    }
+
+    .status-banner {
+      padding: 0.55rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(108, 99, 255, 0.09);
+      color: var(--purple-dk);
+    }
+
+    .status-banner.pass { background: rgba(20, 184, 166, 0.15); color: var(--mint-dk); }
+    .status-banner.fail { background: rgba(255, 107, 107, 0.15); color: var(--coral-dk); }
+
+    .test-results-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .test-card {
+      border-radius: var(--r-md);
+      border: 1.5px solid var(--border);
+      padding: 0.8rem 0.95rem;
+      background: #FAFBFD;
+    }
+
+    .test-card.pass {
+      border-color: rgba(20, 184, 166, 0.45);
+      background: rgba(20, 184, 166, 0.05);
+    }
+
+    .test-card.fail {
+      border-color: rgba(255, 107, 107, 0.45);
+      background: rgba(255, 107, 107, 0.05);
+    }
+
+    .test-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 0.86rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .test-io {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: #334155;
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .test-err {
+      margin-top: 0.4rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--coral-dk);
+      white-space: pre-wrap;
+    }
+
+    .btn-outline {
+      min-block-size: 30px;
+      padding: 0.42rem 0.9rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--purple-dk);
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    .btn-outline:hover { background: #F0EFFF; border-color: var(--purple); }
+
+    /* Native accessible modal dialog */
+    dialog {
+      margin: auto;
+      max-width: 480px;
+      width: calc(100% - 2rem);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: 1.5rem;
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    }
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(3px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .dialog-head h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+    .dialog-body {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+    }
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    button:focus-visible, a:focus-visible {
+      outline: 2.5px solid var(--purple);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="logo">
+      <div class="logo-icon">Py</div>
+      <span>EduPy</span>
+    </a>
+    <nav class="nav-links" id="nav-links"></nav>
+  </header>
+
+  <main class="app-container">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <section class="panel-card" aria-label="Coding Challenge Progress">
+        <div class="panel-title">
+          <span>⚡ Coding Challenges</span>
+          <button type="button" class="btn-outline" id="showHintBtn">💡 Hint</button>
+        </div>
+
+        <div class="progress-summary">
+          <div class="summary-stat">
+            <span class="summary-val" id="solvedCounter">0 / 0</span>
+            <span class="summary-lbl">Solved</span>
+          </div>
+          <div class="summary-stat">
+            <span class="summary-val" id="xpCounter">0 XP</span>
+            <span class="summary-lbl">Challenge XP</span>
+          </div>
+        </div>
+
+        <div class="level-filter-row" role="group" aria-label="Filter challenges by level" id="levelFilterRow">
+          <button type="button" class="filter-pill" data-level="ALL" aria-pressed="true">All</button>
+          <button type="button" class="filter-pill" data-level="L1" aria-pressed="false">L1</button>
+          <button type="button" class="filter-pill" data-level="L2" aria-pressed="false">L2</button>
+          <button type="button" class="filter-pill" data-level="L3" aria-pressed="false">L3</button>
+          <button type="button" class="filter-pill" data-level="L4" aria-pressed="false">L4</button>
+          <button type="button" class="filter-pill" data-level="L5" aria-pressed="false">L5</button>
+          <button type="button" class="filter-pill" data-level="L6" aria-pressed="false">L6</button>
+        </div>
+
+        <div class="challenge-list" id="challengeList" aria-label="Challenge list">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Workspace -->
+    <div class="workspace-col">
+      <!-- Problem Statement -->
+      <section class="panel-card" aria-labelledby="chTitle">
+        <div class="prompt-header">
+          <div>
+            <div class="prompt-badges" id="chBadges">
+              <span class="chip level" id="chLevelChip">L1</span>
+              <span class="chip diff-Beginner" id="chDiffChip">Beginner</span>
+              <span class="chip xp" id="chXpChip">+30 XP</span>
+            </div>
+            <h1 class="prompt-title" id="chTitle">Loading Challenge...</h1>
+          </div>
+          <button type="button" class="btn-outline" id="openPlaygroundBtn">Open in Playground →</button>
+        </div>
+
+        <p class="prompt-desc" id="chDescription"></p>
+        <div class="samples-strip" id="chSamples"></div>
+      </section>
+
+      <!-- Code Editor -->
+      <section class="editor-card" aria-label="Python Challenge Editor">
+        <div class="editor-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="Challenge editor actions">
+          <div class="toolbar-left" role="group" aria-label="Run and reset">
+            <button type="button" class="btn-submit" id="runTestsBtn" title="Run test suite (Ctrl+Enter)">
+              ▶ Run &amp; Grade Tests
+            </button>
+            <button type="button" class="btn-tool-dark" id="resetStarterBtn" title="Restore starter code">
+              ↺ Reset
+            </button>
+          </div>
+
+          <div class="toolbar-right" role="group" aria-label="Python execution engine">
+            <button type="button" class="btn-tool-dark runtime-toggle" id="chRuntimeEduPyBtn" aria-pressed="true">
+              ⚡ EduPy Fast
+            </button>
+            <button type="button" class="btn-tool-dark runtime-toggle" id="chRuntimePyodideBtn" aria-pressed="false">
+              🐍 CPython (Pyodide)
+            </button>
+          </div>
+        </div>
+
+        <textarea id="challengeCode" spellcheck="false" aria-label="Python solution code editor"></textarea>
+      </section>
+
+      <!-- Auto-Grader Results -->
+      <section class="panel-card" aria-labelledby="resultsHeading">
+        <div class="results-header">
+          <h2 class="panel-title" id="resultsHeading" style="margin-bottom: 0;">🧪 Auto-Grader Test Cases</h2>
+          <span class="status-banner" id="graderBanner">Write your solution above and click Run &amp; Grade Tests</span>
+        </div>
+        <p role="status" id="graderLiveStatus" class="sr-only"></p>
+        <div class="test-results-grid" id="testResultsGrid">
+          <!-- Test outcomes rendered here -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Native Accessible Hint Dialog -->
+  <dialog id="hintDialog" closedby="any" aria-labelledby="hintDialogTitle">
+    <div class="dialog-head">
+      <h1 id="hintDialogTitle">💡 Challenge Hint</h1>
+      <form method="dialog">
+        <button type="submit" value="close" class="btn-outline" aria-label="Close hint dialog">✕</button>
+      </form>
+    </div>
+    <p class="dialog-body" id="hintDialogBody"></p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="ok" class="nav-btn active" autofocus>Got it</button>
+    </form>
+  </dialog>
+
+  <script src="edupy-stdlib.js"></script>
+  <script src="edupy-turtle.js"></script>
+  <script src="edupy-pyodide.js"></script>
+  <script src="main.js"></script>
+  <script src="edupy-challenges.js"></script>
+
+  <script>
+    (function () {
+      "use strict";
+
+      let allChallenges = [...window.EduPyChallenges.DEFAULT_CHALLENGES];
+      let activeFilter = "ALL";
+      let activeChallenge = allChallenges[0];
+      let solvedIds = [];
+      let userXp = 0;
+      let selectedRuntime = "edupy";
+      let isGrading = false;
+
+      const editor = CodeMirror.fromTextArea(document.getElementById("challengeCode"), {
+        lineNumbers: true,
+        mode: "python",
+        theme: "monokai",
+        tabSize: 4,
+        indentUnit: 4,
+        indentWithTabs: false,
+        smartIndent: true,
+        extraKeys: {
+          "Tab": (cm) => cm.replaceSelection("    ", "end"),
+          "Ctrl-Enter": () => gradeActiveChallenge(),
+          "Cmd-Enter": () => gradeActiveChallenge()
+        }
+      });
+
+      const listEl = document.getElementById("challengeList");
+      const solvedCounterEl = document.getElementById("solvedCounter");
+      const xpCounterEl = document.getElementById("xpCounter");
+      const chTitleEl = document.getElementById("chTitle");
+      const chLevelChipEl = document.getElementById("chLevelChip");
+      const chDiffChipEl = document.getElementById("chDiffChip");
+      const chXpChipEl = document.getElementById("chXpChip");
+      const chDescEl = document.getElementById("chDescription");
+      const chSamplesEl = document.getElementById("chSamples");
+      const runTestsBtn = document.getElementById("runTestsBtn");
+      const resetStarterBtn = document.getElementById("resetStarterBtn");
+      const showHintBtn = document.getElementById("showHintBtn");
+      const openPlaygroundBtn = document.getElementById("openPlaygroundBtn");
+      const chRuntimeEduPyBtn = document.getElementById("chRuntimeEduPyBtn");
+      const chRuntimePyodideBtn = document.getElementById("chRuntimePyodideBtn");
+      const graderBannerEl = document.getElementById("graderBanner");
+      const graderLiveStatusEl = document.getElementById("graderLiveStatus");
+      const testResultsGridEl = document.getElementById("testResultsGrid");
+      const hintDialog = document.getElementById("hintDialog");
+      const hintDialogBody = document.getElementById("hintDialogBody");
+
+      // Native dialog fallback for light-dismiss where closedby isn't supported yet
+      if (hintDialog) {
+        hintDialog.addEventListener("close", () => {
+          hintDialog.returnValue = "";
+        });
+        if (!("closedBy" in HTMLDialogElement.prototype)) {
+          hintDialog.addEventListener("click", (event) => {
+            if (event.target !== hintDialog) return;
+            const r = hintDialog.getBoundingClientRect();
+            const inside = event.clientY >= r.top && event.clientY <= r.bottom &&
+                           event.clientX >= r.left && event.clientX <= r.right;
+            if (!inside) hintDialog.close();
+          });
+        }
+      }
+
+      // Guest local progress helpers
+      function loadLocalProgress() {
+        try {
+          const raw = JSON.parse(localStorage.getItem("edupy_challenges_local") || "{}");
+          solvedIds = Array.isArray(raw.solvedChallenges) ? raw.solvedChallenges : [];
+          userXp = Number(raw.xp) || 0;
+        } catch (_) {}
+      }
+
+      function saveLocalProgress() {
+        try {
+          localStorage.setItem("edupy_challenges_local", JSON.stringify({
+            solvedChallenges: solvedIds,
+            xp: userXp
+          }));
+        } catch (_) {}
+      }
+
+      function draftKey(chId) {
+        return `edupy_challenge_draft_${chId}`;
+      }
+
+      function getTests(ch) {
+        return Array.isArray(ch.tests) ? ch.tests : (Array.isArray(ch.testCases) ? ch.testCases : []);
+      }
+
+      function getXpReward(ch) {
+        return Number(ch.xpReward ?? ch.xp ?? 30) || 30;
+      }
+
+      function updateProgressUI() {
+        solvedCounterEl.textContent = `${solvedIds.filter((id) => allChallenges.some((c) => c.id === id)).length} / ${allChallenges.length}`;
+        xpCounterEl.textContent = `${userXp} XP`;
+      }
+
+      function renderChallengeList() {
+        listEl.textContent = "";
+        const filtered = activeFilter === "ALL"
+          ? allChallenges
+          : allChallenges.filter((c) => String(c.levelId || "L1").toUpperCase() === activeFilter);
+
+        if (filtered.length === 0) {
+          const emptyP = document.createElement("p");
+          emptyP.style.cssText = "color: var(--muted); font-size: 0.84rem; text-align: center; padding: 1rem;";
+          emptyP.textContent = "No challenges found for this level yet.";
+          listEl.appendChild(emptyP);
+          return;
+        }
+
+        filtered.forEach((ch) => {
+          const isSolved = solvedIds.includes(ch.id);
+          const isActive = activeChallenge && activeChallenge.id === ch.id;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "challenge-item" + (isActive ? " active" : "") + (isSolved ? " solved" : "");
+
+          const top = document.createElement("div");
+          top.className = "ch-item-top";
+
+          const titleSpan = document.createElement("span");
+          titleSpan.className = "ch-item-title";
+          titleSpan.textContent = ch.title;
+
+          const statusSpan = document.createElement("span");
+          statusSpan.textContent = isSolved ? "✅" : "○";
+          statusSpan.setAttribute("aria-label", isSolved ? "Solved" : "Unsolved");
+
+          top.append(titleSpan, statusSpan);
+
+          const meta = document.createElement("div");
+          meta.className = "ch-item-meta";
+          const lvlSpan = document.createElement("span");
+          lvlSpan.textContent = `${ch.levelId || "L1"} · ${ch.difficulty || "Beginner"}`;
+          const xpSpan = document.createElement("span");
+          xpSpan.textContent = `+${getXpReward(ch)} XP`;
+          meta.append(lvlSpan, document.createTextNode(" · "), xpSpan);
+
+          btn.append(top, meta);
+          btn.addEventListener("click", () => selectChallenge(ch.id));
+          listEl.appendChild(btn);
+        });
+      }
+
+      function selectChallenge(chId) {
+        const found = allChallenges.find((c) => c.id === chId) || allChallenges[0];
+        if (!found) return;
+
+        // Save current draft before switching
+        if (activeChallenge) {
+          try { localStorage.setItem(draftKey(activeChallenge.id), editor.getValue()); } catch (_) {}
+        }
+
+        activeChallenge = found;
+        const diff = found.difficulty || "Beginner";
+        const xpVal = getXpReward(found);
+        const tests = getTests(found);
+
+        chLevelChipEl.textContent = found.levelId || "L1";
+        chDiffChipEl.textContent = diff;
+        chDiffChipEl.className = `chip diff-${diff}`;
+        chXpChipEl.textContent = `+${xpVal} XP`;
+        chTitleEl.textContent = found.title;
+        chDescEl.textContent = found.description || "";
+
+        // Render visible sample cards
+        chSamplesEl.textContent = "";
+        const visibleTests = tests.filter((t) => !t.hidden).slice(0, 3);
+        visibleTests.forEach((t, idx) => {
+          const box = document.createElement("div");
+          box.className = "sample-box";
+          const lbl = document.createElement("div");
+          lbl.className = "sample-label";
+          lbl.textContent = t.name || `Example #${idx + 1}`;
+          const io = document.createElement("div");
+          io.textContent = t.mode === "stdout"
+            ? `Input: ${(t.inputs || []).join(", ") || "(none)"}\nOutput: ${t.expected}`
+            : `${t.call} -> ${t.expected}`;
+          io.style.whiteSpace = "pre-wrap";
+          box.append(lbl, io);
+          chSamplesEl.appendChild(box);
+        });
+
+        let savedDraft = null;
+        try { savedDraft = localStorage.getItem(draftKey(found.id)); } catch (_) {}
+        editor.setValue(savedDraft !== null ? savedDraft : (found.starterCode || ""));
+
+        graderBannerEl.className = "status-banner";
+        graderBannerEl.textContent = `${tests.length} test case(s) (${tests.filter((t) => t.hidden).length} hidden) ready`;
+        testResultsGridEl.textContent = "";
+        renderChallengeList();
+      }
+
+      function setRuntime(mode) {
+        selectedRuntime = mode === "pyodide" ? "pyodide" : "edupy";
+        chRuntimeEduPyBtn.setAttribute("aria-pressed", String(selectedRuntime === "edupy"));
+        chRuntimePyodideBtn.setAttribute("aria-pressed", String(selectedRuntime === "pyodide"));
+        graderLiveStatusEl.textContent = selectedRuntime === "pyodide"
+          ? "Selected CPython Pyodide runtime"
+          : "Selected EduPy Fast runtime";
+      }
+
+      chRuntimeEduPyBtn.addEventListener("click", () => setRuntime("edupy"));
+      chRuntimePyodideBtn.addEventListener("click", () => setRuntime("pyodide"));
+
+      if (window.EduPyPyodide) {
+        window.EduPyPyodide.onStatusChange(({ status, detail }) => {
+          if (selectedRuntime === "pyodide" && status === "loading") {
+            graderBannerEl.className = "status-banner";
+            graderBannerEl.textContent = detail || "Loading CPython WebAssembly...";
+          }
+        });
+      }
+
+      document.querySelectorAll("#levelFilterRow .filter-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeFilter = btn.dataset.level;
+          document.querySelectorAll("#levelFilterRow .filter-pill").forEach((b) => {
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
+          renderChallengeList();
+        });
+      });
+
+      resetStarterBtn.addEventListener("click", () => {
+        if (!activeChallenge) return;
+        editor.setValue(activeChallenge.starterCode || "");
+        try { localStorage.removeItem(draftKey(activeChallenge.id)); } catch (_) {}
+        graderLiveStatusEl.textContent = "Starter code restored";
+      });
+
+      showHintBtn.addEventListener("click", () => {
+        if (!activeChallenge || !hintDialog) return;
+        hintDialogBody.textContent = activeChallenge.hint || "Break the problem down step by step and check edge cases!";
+        hintDialog.showModal();
+      });
+
+      openPlaygroundBtn.addEventListener("click", () => {
+        sessionStorage.setItem("edupy_run_code", editor.getValue());
+        window.location.href = "home.html";
+      });
+
+      function renderResults(summary) {
+        testResultsGridEl.textContent = "";
+        graderBannerEl.className = summary.allPassed ? "status-banner pass" : "status-banner fail";
+        graderBannerEl.textContent = summary.allPassed
+          ? `✅ All ${summary.totalCount} test cases passed! (+${getXpReward(activeChallenge)} XP)`
+          : `${summary.passedCount} / ${summary.totalCount} test cases passed (${summary.hiddenPassed}/${summary.hiddenTotal} hidden passed)`;
+
+        graderLiveStatusEl.textContent = graderBannerEl.textContent;
+
+        summary.results.forEach((r) => {
+          const card = document.createElement("div");
+          card.className = "test-card " + (r.passed ? "pass" : "fail");
+
+          const top = document.createElement("div");
+          top.className = "test-card-top";
+          const left = document.createElement("span");
+          left.textContent = `${r.passed ? "✅" : "❌"} ${r.name}`;
+          const right = document.createElement("span");
+          right.textContent = r.passed ? "PASSED" : "FAILED";
+          top.append(left, right);
+          card.appendChild(top);
+
+          if (!r.hidden) {
+            const io = document.createElement("div");
+            io.className = "test-io";
+            const callLine = document.createElement("div");
+            callLine.textContent = `Check: ${r.callText}`;
+            const expLine = document.createElement("div");
+            expLine.textContent = `Expected: ${r.expectedText}`;
+            io.append(callLine, expLine);
+            if (r.actualText !== null) {
+              const actLine = document.createElement("div");
+              actLine.textContent = `Actual:   ${r.actualText}`;
+              io.appendChild(actLine);
+            }
+            if (r.stdoutText) {
+              const outLine = document.createElement("div");
+              outLine.textContent = `Stdout:   ${r.stdoutText}`;
+              io.appendChild(outLine);
+            }
+            card.appendChild(io);
+          }
+
+          if (r.error) {
+            const errEl = document.createElement("div");
+            errEl.className = "test-err";
+            errEl.textContent = r.error;
+            card.appendChild(errEl);
+          }
+
+          testResultsGridEl.appendChild(card);
+        });
+      }
+
+      async function recordChallengeSolve(ch) {
+        const chId = ch.id;
+        const alreadySolved = solvedIds.includes(chId);
+        const xpEarned = getXpReward(ch);
+
+        if (!alreadySolved) {
+          solvedIds.push(chId);
+          userXp += xpEarned;
+          saveLocalProgress();
+          updateProgressUI();
+          renderChallengeList();
+        }
+
+        if (window.auth && window.auth.currentUser && window.db && !alreadySolved) {
+          const uid = window.auth.currentUser.uid;
+          try {
+            await window.db.collection("users").doc(uid).update({
+              solvedChallenges: firebase.firestore.FieldValue.arrayUnion(chId),
+              xp: firebase.firestore.FieldValue.increment(xpEarned)
+            });
+          } catch (err) {
+            console.error("Failed to sync solved challenge to Firestore:", err);
+          }
+        }
+      }
+
+      async function gradeActiveChallenge() {
+        if (!activeChallenge || isGrading) return;
+        isGrading = true;
+        runTestsBtn.setAttribute("aria-disabled", "true");
+        graderBannerEl.className = "status-banner";
+        graderBannerEl.textContent = "Running test cases...";
+
+        const userCode = editor.getValue();
+        try { localStorage.setItem(draftKey(activeChallenge.id), userCode); } catch (_) {}
+
+        try {
+          const tests = getTests(activeChallenge);
+          const summary = await window.EduPyChallenges.runChallengeTests(userCode, tests, {
+            runtime: selectedRuntime
+          });
+          renderResults(summary);
+
+          if (summary.allPassed) {
+            if (typeof confetti === "function") {
+              confetti({ particleCount: 90, spread: 70, origin: { y: 0.65 } });
+            }
+            await recordChallengeSolve(activeChallenge);
+          }
+        } catch (err) {
+          graderBannerEl.className = "status-banner fail";
+          graderBannerEl.textContent = "Error: " + (err.message || err);
+        } finally {
+          isGrading = false;
+          runTestsBtn.removeAttribute("aria-disabled");
+        }
+      }
+
+      runTestsBtn.addEventListener("click", gradeActiveChallenge);
+
+      async function loadChallengesFromFirestore() {
+        try {
+          await window.firebaseReady;
+          if (!window.db) return;
+          const snap = await window.db.collection("challenges").get();
+          if (!snap.empty) {
+            const loaded = [];
+            snap.forEach((doc) => {
+              const d = doc.data();
+              loaded.push({ ...d, docId: doc.id, id: d.id || doc.id });
+            });
+            loaded.sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+            allChallenges = loaded;
+            const currentId = activeChallenge ? activeChallenge.id : loaded[0].id;
+            selectChallenge(allChallenges.some((c) => c.id === currentId) ? currentId : loaded[0].id);
+            updateProgressUI();
+          }
+        } catch (err) {
+          console.warn("Using built-in challenges fallback:", err.message);
+        }
+      }
+
+      // Initialize UI right away with built-in challenges, then sync Firestore
+      loadLocalProgress();
+      updateProgressUI();
+      selectChallenge(allChallenges[0].id);
+
+      if (window.firebaseReady) {
+        loadChallengesFromFirestore();
+        window.firebaseReady.then(() => {
+          if (!window.auth || !window.db) return;
+          window.auth.onAuthStateChanged((user) => {
+            if (!user) return;
+            window.db.collection("users").doc(user.uid).onSnapshot((doc) => {
+              if (!doc.exists) return;
+              const data = doc.data();
+              if (Array.isArray(data.solvedChallenges)) {
+                solvedIds = Array.from(new Set([...solvedIds, ...data.solvedChallenges]));
+              }
+              if (typeof data.xp === "number") {
+                userXp = data.xp;
+              }
+              updateProgressUI();
+              renderChallengeList();
+            });
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
