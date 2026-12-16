@@ -56,8 +56,8 @@
 
     button { cursor: pointer; font-family: inherit; }
 
-    /* ── NAVBAR ── */
-    .navbar {
+    /* ── NAVBAR (aligns with firebase-config.js unified header) ── */
+    .nav {
       position: sticky;
       top: 0;
       z-index: 100;
@@ -71,7 +71,7 @@
       gap: 0.6rem;
     }
 
-    .logo {
+    .nav-brand {
       display: flex;
       align-items: center;
       gap: 0.5rem;
@@ -82,7 +82,7 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
 
-    .logo-icon {
+    .nav-logo {
       background: linear-gradient(135deg, var(--purple), var(--coral));
       width: 32px;
       height: 32px;
@@ -94,6 +94,28 @@
       font-size: 0.85rem;
       color: #fff;
       box-shadow: 0 3px 0 var(--purple-dk);
+    }
+
+    .nav-title {
+      color: var(--purple);
+      font-weight: 800;
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      background: none;
+      border: none;
+      padding: 6px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: var(--purple);
+      border-radius: 2px;
     }
 
     .nav-links {
@@ -589,12 +611,15 @@
 </head>
 <body>
 
-  <header class="navbar">
-    <a href="index.html" class="logo">
-      <div class="logo-icon">Py</div>
-      <span>EduPy</span>
+  <header class="nav" id="nav">
+    <a href="index.html" class="nav-brand">
+      <div class="nav-logo">Py</div>
+      <span class="nav-title">EduPy</span>
     </a>
-    <nav class="nav-links" id="nav-links"></nav>
+    <button type="button" class="hamburger" id="hamburger" aria-label="Toggle Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav-links" id="nav-links" aria-label="Primary"></nav>
   </header>
 
   <main class="app-container">

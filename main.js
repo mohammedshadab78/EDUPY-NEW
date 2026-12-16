@@ -3307,7 +3307,6 @@ print(f"Age is {age} and pi is {3.14159:.2f}")
   const runtimePyodideBtn = document.getElementById("runtimePyodideBtn");
   const langBadgeEl = document.getElementById("langBadge");
   const termRuntimeStatusEl = document.getElementById("termRuntimeStatus");
-  const turtleDemoBtn = document.getElementById("turtleDemoBtn");
   const turtleGridBtn = document.getElementById("turtleGridBtn");
   const turtleInstantBtn = document.getElementById("turtleInstantBtn");
   const turtleClearBtn = document.getElementById("turtleClearBtn");
@@ -3480,41 +3479,6 @@ print(f"Age is {age} and pi is {3.14159:.2f}")
         showToast("Turtle drawing saved as PNG!");
         announceStatus("Turtle drawing downloaded as PNG");
       }
-    });
-  }
-
-  if (turtleDemoBtn) {
-    const TURTLE_STAR_DEMO = `# EduPy Turtle Graphics Spiral Demo
-import turtle
-
-t = turtle.Turtle()
-turtle.bgcolor("#f8fafc")
-t.speed(8)
-t.pensize(2)
-
-colors = ["#6C63FF", "#FF6B6B", "#14B8A6", "#F59E0B"]
-for i in range(36):
-    t.pencolor(colors[i % 4])
-    t.forward(120)
-    t.left(170)
-
-t.penup()
-t.goto(0, -145)
-t.pencolor("#1E1B4B")
-t.write("EduPy Turtle Studio!", align="center", font=("Arial", 14, "bold"))
-`;
-    turtleDemoBtn.addEventListener("click", () => {
-      const cur = files.find((f) => f.id === activeFileId);
-      const id = nextId++;
-      const demoFile = { id, name: "turtle_star.py", content: TURTLE_STAR_DEMO };
-      if (cur) cur.content = editor.getValue();
-      files.push(demoFile);
-      activeFileId = id;
-      editor.setValue(TURTLE_STAR_DEMO);
-      saveAllToStorage();
-      renderTabs();
-      updateLines();
-      runCurrentCode();
     });
   }
 

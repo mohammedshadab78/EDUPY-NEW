@@ -187,8 +187,20 @@ function updateNavbars(user, userData) {
 
       // Trigger Button
       const triggerBtn = document.createElement('button');
+      triggerBtn.type = 'button';
       triggerBtn.className = 'profile-trigger-btn';
-      triggerBtn.innerHTML = `<span>👋 Hi, <strong style="color: var(--purple, #6C63FF)">${name}</strong></span><span class="chevron-icon">▼</span>`;
+      triggerBtn.setAttribute('aria-expanded', 'false');
+      const greetWrap = document.createElement('span');
+      greetWrap.className = 'profile-greet-text';
+      greetWrap.appendChild(document.createTextNode('👋 Hi, '));
+      const strongName = document.createElement('strong');
+      strongName.textContent = name;
+      greetWrap.appendChild(strongName);
+      const chevron = document.createElement('span');
+      chevron.className = 'chevron-icon';
+      chevron.setAttribute('aria-hidden', 'true');
+      chevron.textContent = '▼';
+      triggerBtn.append(greetWrap, chevron);
       dropdownWrap.appendChild(triggerBtn);
 
       // Menu
@@ -233,12 +245,14 @@ function updateNavbars(user, userData) {
       // Toggle dropdown on click
       triggerBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        dropdownWrap.classList.toggle('open');
+        const isOpen = dropdownWrap.classList.toggle('open');
+        triggerBtn.setAttribute('aria-expanded', String(isOpen));
       });
 
       // Close dropdown when clicking outside
       document.addEventListener('click', () => {
         dropdownWrap.classList.remove('open');
+        triggerBtn.setAttribute('aria-expanded', 'false');
       });
 
       nav.appendChild(authContainer);
@@ -258,7 +272,11 @@ function updateNavbars(user, userData) {
 
       const greeting = document.createElement('div');
       greeting.style.cssText = 'font-size: 0.85rem; font-weight: 800; color: var(--text);';
-      greeting.innerHTML = `Logged in as: <span style="color: var(--purple)">${name}</span>`;
+      greeting.appendChild(document.createTextNode('Logged in as: '));
+      const nameSpan = document.createElement('span');
+      nameSpan.style.color = 'var(--purple, #6C63FF)';
+      nameSpan.textContent = name;
+      greeting.appendChild(nameSpan);
       userInfo.appendChild(greeting);
 
       const dashLink = document.createElement('a');
@@ -300,16 +318,20 @@ function updateNavbars(user, userData) {
         const loginBtn = document.createElement('a');
         loginBtn.href = 'login.html';
         loginBtn.className = 'nav-btn primary';
-        loginBtn.innerHTML = '🔑 Log In';
+        loginBtn.textContent = '🔑 Log In';
         nav.appendChild(loginBtn);
       }
     });
+  }
+
+  if (typeof syncAllNavbarsFit === 'function') {
+    syncAllNavbarsFit();
   }
 }
 
 // 3a. Rebuild Navigation Links dynamically to keep all HTML pages uniform
 function rebuildNavbarLinks(user) {
-  // Define our standardized global list of links
+  // Define our standardized global list of links (concise labels prevent desktop overflow)
   const links = [
     {
       id: 'home',
@@ -320,7 +342,7 @@ function rebuildNavbarLinks(user) {
     {
       id: 'editor',
       href: 'home.html',
-      label: 'Open Editor',
+      label: 'Editor',
       icon: `<svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`
     },
     {
@@ -338,7 +360,7 @@ function rebuildNavbarLinks(user) {
     {
       id: 'puzzles',
       href: 'puzzles.html',
-      label: 'Code Puzzles',
+      label: 'Puzzles',
       icon: `<svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/></svg>`
     },
     {
@@ -371,40 +393,34 @@ function rebuildNavbarLinks(user) {
   // 1. Rebuild Desktop/Topnav containers
   const desktopContainers = document.querySelectorAll('.nav-links, .nav-actions, #navLinks, #nav-links');
   desktopContainers.forEach(container => {
-    // Preserve language selector wrap, theme wrap, or nav user info if they are in the container
     const langToggle = container.querySelector('.lang-toggle');
     const themeSelectorWrap = container.querySelector('.theme-selector-wrap');
     const navUserInfo = container.querySelector('.nav-user-info');
 
-    // Clear it
     container.innerHTML = '';
 
-    // Rebuild links
     links.forEach(lnk => {
       const a = document.createElement('a');
       a.href = lnk.href;
-      
-      // Determine classes
+
       if (isHomeHtml) {
         a.className = 'nav-link-btn';
       } else {
         a.className = 'nav-btn';
         if (lnk.id === 'editor' && isIndexHtml) {
-          a.classList.add('primary'); // Match index.html main CTA style
+          a.classList.add('primary');
         }
       }
 
-      // Is it active?
-      const isActive = currentPath === lnk.href || 
-                       (lnk.href === 'index.html' && isIndexHtml);
-      
+      const isActive = currentPath === lnk.href || (lnk.href === 'index.html' && isIndexHtml);
       if (isActive) {
         a.classList.add('active');
+        a.setAttribute('aria-current', 'page');
       }
 
-      // Create Icon
       const iconSpan = document.createElement('span');
       iconSpan.className = 'btn-icon';
+      iconSpan.setAttribute('aria-hidden', 'true');
       if (lnk.icon.startsWith('<svg')) {
         iconSpan.innerHTML = lnk.icon;
       } else {
@@ -416,7 +432,6 @@ function rebuildNavbarLinks(user) {
       container.appendChild(a);
     });
 
-    // Restore preserved elements
     if (langToggle) container.appendChild(langToggle);
     if (themeSelectorWrap) container.appendChild(themeSelectorWrap);
     if (navUserInfo) container.appendChild(navUserInfo);
@@ -425,28 +440,26 @@ function rebuildNavbarLinks(user) {
   // 2. Rebuild Mobile Drawer (if it exists)
   const mobileDrawers = document.querySelectorAll('.mobile-drawer, #mobileDrawer');
   mobileDrawers.forEach(drawer => {
-    // Preserve run button, dividers, and user info
     const drawerRunBtn = drawer.querySelector('.drawer-run-btn, #drawerRunBtn');
     const divider = drawer.querySelector('.drawer-divider');
     const drawerUserInfo = drawer.querySelector('.drawer-user-info');
 
-    // Clear the drawer
     drawer.innerHTML = '';
 
-    // Rebuild links for mobile drawer
     links.forEach(lnk => {
       const a = document.createElement('a');
       a.href = lnk.href;
       a.className = 'drawer-link';
 
-      const isActive = currentPath === lnk.href || 
-                       (lnk.href === 'index.html' && isIndexHtml);
+      const isActive = currentPath === lnk.href || (lnk.href === 'index.html' && isIndexHtml);
       if (isActive) {
-        a.style.color = 'var(--accent)'; // Highlight on mobile drawer
+        a.style.color = 'var(--accent)';
+        a.setAttribute('aria-current', 'page');
       }
 
       const iconSpan = document.createElement('span');
       iconSpan.style.marginRight = '8px';
+      iconSpan.setAttribute('aria-hidden', 'true');
       if (lnk.icon.startsWith('<svg')) {
         iconSpan.innerHTML = lnk.icon;
         const svg = iconSpan.querySelector('svg');
@@ -463,11 +476,14 @@ function rebuildNavbarLinks(user) {
       drawer.appendChild(a);
     });
 
-    // Restore preserved
     if (divider) drawer.appendChild(divider);
     if (drawerRunBtn) drawer.appendChild(drawerRunBtn);
     if (drawerUserInfo) drawer.appendChild(drawerUserInfo);
   });
+
+  if (typeof syncAllNavbarsFit === 'function') {
+    syncAllNavbarsFit();
+  }
 }
 
 
@@ -600,98 +616,157 @@ function showFirebaseToast(msg, duration = 3500) {
   }
 }
 
-// 7. Inject styles for perfect alignment & mobile responsiveness
+// 7. Inject styles for perfect alignment, overflow collapse & mobile responsiveness
 function injectNavStyles() {
   const styleId = 'dynamic-nav-styles';
   if (document.getElementById(styleId)) return;
 
   const currentPath = window.location.pathname.split('/').pop() || 'index.html';
   const isFixedNav = currentPath === 'index.html' || currentPath === '' || currentPath === 'projects.html';
+  const isHomeHtml = currentPath === 'home.html';
   const positionStyle = isFixedNav ? 'fixed' : 'sticky';
+  const navBg = isHomeHtml ? 'rgba(6, 12, 24, 0.92)' : 'var(--bg-nav, rgba(240, 244, 255, 0.86))';
+  const triggerBg = isHomeHtml ? 'rgba(148, 163, 184, 0.14)' : 'rgba(108, 99, 255, 0.08)';
+  const triggerBorder = isHomeHtml ? 'rgba(148, 163, 184, 0.32)' : 'rgba(108, 99, 255, 0.22)';
+  const triggerColor = isHomeHtml ? '#E2E8F0' : '#1E1B4B';
+  const linkColor = isHomeHtml ? '#94A3B8' : '#5850EC';
+  const linkBg = isHomeHtml ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.32)';
+  const linkBorder = isHomeHtml ? 'rgba(148, 163, 184, 0.22)' : 'rgba(108, 99, 255, 0.28)';
 
   const styleEl = document.createElement('style');
   styleEl.id = styleId;
-  styleEl.innerHTML = `
-    /* CSS overrides for unified navbar responsiveness */
-    .nav-user-info {
+  styleEl.textContent = `
+    /* Suppress transitions while ResizeObserver measures inline navbar width */
+    header.nav.is-measuring,
+    header.nav.is-measuring * {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    header.nav, nav.navbar {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 0.75rem !important;
+      width: 100% !important;
+      max-width: 100vw !important;
+      height: 70px !important;
+      padding: 0 1.4rem !important;
+      box-sizing: border-box !important;
+      position: ${positionStyle} !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 1000 !important;
+      background: ${navBg} !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+      border-bottom: 1px solid rgba(108, 99, 255, 0.16) !important;
+    }
+
+    header.nav .logo, header.nav .nav-brand {
       display: flex !important;
       align-items: center !important;
       gap: 0.6rem !important;
-      margin-left: 0.75rem !important;
-      flex-wrap: nowrap !important;
+      text-decoration: none !important;
+      font-family: 'Plus Jakarta Sans', sans-serif !important;
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
     }
-    
-    /* User Profile Dropdown styles */
+
+    header.nav .nav-links {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      gap: 0.34rem !important;
+      flex-wrap: nowrap !important;
+      flex-shrink: 0 !important;
+      margin-left: auto !important;
+    }
+
+    .nav-user-info {
+      display: flex !important;
+      align-items: center !important;
+      gap: 0.45rem !important;
+      margin-left: 0.25rem !important;
+      flex-wrap: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+
     .user-profile-dropdown {
       position: relative;
       display: inline-block;
+      flex-shrink: 0;
     }
 
     .profile-trigger-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(108, 99, 255, 0.08) !important;
-      border: 1px solid rgba(108, 99, 255, 0.2) !important;
-      color: #1E1B4B !important;
-      padding: 0.42rem 1rem !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      background: ${triggerBg} !important;
+      border: 1px solid ${triggerBorder} !important;
+      color: ${triggerColor} !important;
+      padding: 0.36rem 0.78rem !important;
       border-radius: 99px !important;
       font-family: 'Inter', sans-serif !important;
-      font-size: 0.85rem !important;
+      font-size: 0.79rem !important;
       font-weight: 700 !important;
       cursor: pointer !important;
       transition: all 0.2s ease !important;
-      height: 38px !important;
+      height: 34px !important;
+      max-width: 175px !important;
       box-sizing: border-box !important;
+      white-space: nowrap !important;
+    }
+
+    .profile-greet-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
     }
 
     .profile-trigger-btn:hover {
-      background: rgba(108, 99, 255, 0.12) !important;
-      border-color: rgba(108, 99, 255, 0.35) !important;
+      background: rgba(108, 99, 255, 0.16) !important;
+      border-color: rgba(108, 99, 255, 0.42) !important;
       transform: translateY(-1px) !important;
     }
 
     .profile-trigger-btn strong {
-      color: var(--purple, #6C63FF) !important;
+      color: ${isHomeHtml ? '#22D472' : '#6C63FF'} !important;
     }
 
     .profile-trigger-btn .chevron-icon {
-      font-size: 0.65rem !important;
+      font-size: 0.62rem !important;
       transition: transform 0.2s ease !important;
-      color: var(--purple, #6C63FF) !important;
+      color: ${isHomeHtml ? '#22D472' : '#6C63FF'} !important;
       display: inline-block !important;
+      flex-shrink: 0 !important;
     }
 
-    /* Open state chevron rotation */
     .user-profile-dropdown.open .profile-trigger-btn .chevron-icon {
       transform: rotate(180deg) !important;
     }
 
     .profile-dropdown-menu {
-      display: none; /* hidden by default */
+      display: none;
       position: absolute !important;
       top: calc(100% + 8px) !important;
       right: 0 !important;
       background: white !important;
-      min-width: 180px !important;
+      min-width: 185px !important;
       border-radius: 14px !important;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.08), 0 3px 10px rgba(108, 99, 255, 0.05) !important;
-      border: 1.5px solid rgba(108, 99, 255, 0.12) !important;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.12), 0 3px 10px rgba(108, 99, 255, 0.08) !important;
+      border: 1.5px solid rgba(108, 99, 255, 0.14) !important;
       padding: 0.5rem 0 !important;
-      z-index: 1000 !important;
+      z-index: 1100 !important;
       transform-origin: top right !important;
       animation: dropdownFadeIn 0.2s ease !important;
     }
 
     @keyframes dropdownFadeIn {
-      from {
-        opacity: 0;
-        transform: scale(0.96) translateY(-4px);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
+      from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     .user-profile-dropdown.open .profile-dropdown-menu {
@@ -718,340 +793,276 @@ function injectNavStyles() {
 
     .profile-dropdown-item:hover {
       background: rgba(108, 99, 255, 0.06) !important;
-      color: var(--purple, #6C63FF) !important;
+      color: #6C63FF !important;
     }
 
-    .profile-dropdown-item.admin-item {
-      color: var(--gold-dk, #C17D0A) !important;
-    }
-    .profile-dropdown-item.admin-item:hover {
-      background: rgba(245, 166, 35, 0.06) !important;
-    }
-
+    .profile-dropdown-item.admin-item { color: #C17D0A !important; }
+    .profile-dropdown-item.admin-item:hover { background: rgba(245, 166, 35, 0.08) !important; }
     .profile-dropdown-divider {
       height: 1px !important;
       background: rgba(108, 99, 255, 0.08) !important;
       margin: 0.4rem 0 !important;
     }
+    .profile-dropdown-item.logout-item { color: #DC2626 !important; }
+    .profile-dropdown-item.logout-item:hover { background: rgba(220, 38, 38, 0.08) !important; }
 
-    .profile-dropdown-item.logout-item {
-      color: #DC2626 !important;
-    }
-    .profile-dropdown-item.logout-item:hover {
-      background: rgba(220, 38, 38, 0.06) !important;
-    }
-
-    /* Responsive adjustment for Mobile screens */
-    @media (max-width: 1080px) {
-      .user-profile-dropdown {
-        width: 100% !important;
-      }
-      .profile-trigger-btn {
-        width: 100% !important;
-        justify-content: space-between !important;
-        height: 42px !important;
-      }
-      .profile-dropdown-menu {
-        position: static !important;
-        display: none !important;
-        width: 100% !important;
-        box-shadow: none !important;
-        border: none !important;
-        border-top: 1px solid rgba(108, 99, 255, 0.08) !important;
-        background: transparent !important;
-        margin-top: 0.5rem !important;
-        padding: 0 !important;
-        animation: none !important;
-      }
-      /* On mobile, open state expands inline */
-      .user-profile-dropdown.open .profile-dropdown-menu {
-        display: block !important;
-      }
-      .profile-dropdown-item {
-        padding: 0.65rem 1.5rem !important;
-        border-radius: 8px !important;
-      }
-    }
-    
-    header.nav, nav.navbar {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      height: 70px !important;
-      padding: 0 2rem !important;
-      position: ${positionStyle} !important;
-      top: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      z-index: 1000 !important;
-      background: var(--bg-nav, rgba(240, 244, 255, 0.75)) !important;
-      backdrop-filter: blur(18px) !important;
-      -webkit-backdrop-filter: blur(18px) !important;
-      border-bottom: 1px solid rgba(108, 99, 255, 0.15) !important;
-    }
-    header.nav .nav-links, nav.navbar .nav-links {
-      display: flex !important;
-      align-items: center !important;
-      gap: 0.5rem !important;
-      flex-wrap: nowrap !important;
-    }
-
-    /* Enhanced Nav Buttons from index.html (Globally applied) */
-    header.nav .nav-btn, nav.navbar .nav-btn, .nav-link-btn, 
-    header.nav .nav-user-info .nav-btn, nav.navbar .nav-user-info .nav-btn {
-      padding: 0.5rem 1.1rem !important;
+    /* Compact, aligned Nav Pills */
+    header.nav .nav-btn, nav.navbar .nav-btn, header.nav .nav-link-btn,
+    header.nav .nav-user-info .nav-btn {
+      padding: 0.4rem 0.78rem !important;
       border-radius: 999px !important;
-      font-size: 0.82rem !important;
+      font-size: 0.79rem !important;
       font-weight: 700 !important;
       cursor: pointer !important;
       text-decoration: none !important;
       display: inline-flex !important;
       align-items: center !important;
-      gap: 0.4rem !important;
-      transition: all 0.3s ease !important;
-      background: rgba(255, 255, 255, 0.08) !important;
+      gap: 0.34rem !important;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+      background: ${linkBg} !important;
       backdrop-filter: blur(12px) !important;
       -webkit-backdrop-filter: blur(12px) !important;
-      border: 1px solid rgba(108, 99, 255, 0.3) !important;
-      color: #6C63FF !important;
+      border: 1px solid ${linkBorder} !important;
+      color: ${linkColor} !important;
       position: relative !important;
       overflow: hidden !important;
       box-sizing: border-box !important;
-      height: 38px !important;
+      height: 34px !important;
       white-space: nowrap !important;
+      flex-shrink: 0 !important;
     }
 
-    /* Shimmer effect inside buttons */
-    header.nav .nav-btn::after, nav.navbar .nav-btn::after, .nav-link-btn::after {
-      content: '' !important;
-      position: absolute !important;
-      inset: 0 !important;
-      border-radius: 999px !important;
-      background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%) !important;
-      opacity: 0 !important;
-      transition: opacity 0.3s ease !important;
-      pointer-events: none !important;
-    }
-
-    header.nav .nav-btn:hover, nav.navbar .nav-btn:hover, .nav-link-btn:hover {
-      background: rgba(108, 99, 255, 0.12) !important;
-      border-color: #6C63FF !important;
+    header.nav .nav-btn:hover, header.nav .nav-link-btn:hover {
+      background: ${isHomeHtml ? 'rgba(34, 212, 114, 0.14)' : 'rgba(108, 99, 255, 0.12)'} !important;
+      border-color: ${isHomeHtml ? 'rgba(34, 212, 114, 0.45)' : '#6C63FF'} !important;
+      color: ${isHomeHtml ? '#22D472' : '#4B44CC'} !important;
       transform: translateY(-1px) !important;
-      box-shadow: 0 6px 20px rgba(108, 99, 255, 0.15) !important;
-      color: #6C63FF !important;
     }
 
-    header.nav .nav-btn:hover::after, nav.navbar .nav-btn:hover::after, .nav-link-btn:hover::after {
-      opacity: 1 !important;
-      animation: shimmer 0.8s ease-out forwards !important;
+    header.nav .nav-btn.primary:not(.active):not([aria-current="page"]) {
+      background: ${isHomeHtml ? 'rgba(34, 212, 114, 0.1)' : 'rgba(108, 99, 255, 0.08)'} !important;
+      border-color: ${isHomeHtml ? 'rgba(34, 212, 114, 0.38)' : 'rgba(108, 99, 255, 0.38)'} !important;
+      color: ${isHomeHtml ? '#22D472' : '#5850EC'} !important;
     }
 
-    header.nav .nav-btn.primary, nav.navbar .nav-btn.primary,
-    header.nav .nav-btn.active, nav.navbar .nav-btn.active, .nav-link-btn.active {
-      background: rgba(108, 99, 255, 0.2) !important;
-      border-color: rgba(108, 99, 255, 0.5) !important;
-      color: #6C63FF !important;
-      box-shadow: 0 2px 10px rgba(108, 99, 255, 0.12) !important;
+    header.nav .nav-btn.active,
+    header.nav .nav-btn[aria-current="page"],
+    header.nav .nav-link-btn.active,
+    header.nav .nav-link-btn[aria-current="page"] {
+      background: ${isHomeHtml ? 'rgba(34, 212, 114, 0.18)' : 'rgba(108, 99, 255, 0.18)'} !important;
+      border-color: ${isHomeHtml ? 'rgba(34, 212, 114, 0.6)' : 'rgba(108, 99, 255, 0.55)'} !important;
+      color: ${isHomeHtml ? '#22D472' : '#4B44CC'} !important;
+      box-shadow: 0 2px 8px rgba(108, 99, 255, 0.14), inset 0 -2px 0 ${isHomeHtml ? '#22D472' : '#6C63FF'} !important;
     }
 
-    header.nav .nav-btn.primary:hover, nav.navbar .nav-btn.primary:hover,
-    header.nav .nav-btn.active:hover, nav.navbar .nav-btn.active:hover, .nav-link-btn.active:hover {
-      background: rgba(108, 99, 255, 0.28) !important;
-      border-color: #6C63FF !important;
-      box-shadow: 0 8px 24px rgba(108, 99, 255, 0.22) !important;
-      transform: translateY(-2px) !important;
+    header.nav .nav-btn:focus-visible,
+    header.nav .nav-link-btn:focus-visible,
+    .profile-trigger-btn:focus-visible,
+    .hamburger:focus-visible {
+      outline: 2px solid ${isHomeHtml ? '#22D472' : '#6C63FF'} !important;
+      outline-offset: 2px !important;
     }
 
-    header.nav .nav-btn:active, nav.navbar .nav-btn:active, .nav-link-btn:active {
-      transform: translateY(1px) scale(0.97) !important;
-      transition: transform 0.08s ease !important;
-    }
-
-    header.nav .nav-btn .btn-icon, nav.navbar .nav-btn .btn-icon, .nav-link-btn .btn-icon {
+    header.nav .nav-btn .btn-icon, header.nav .nav-link-btn .btn-icon {
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
-      width: 1.2rem !important;
-      height: 1.2rem !important;
+      width: 0.95rem !important;
+      height: 0.95rem !important;
       flex-shrink: 0 !important;
-      transition: transform 0.3s ease !important;
     }
 
-    header.nav .nav-btn:hover .btn-icon, nav.navbar .nav-btn:hover .btn-icon, .nav-link-btn:hover .btn-icon {
-      transform: scale(1.2) rotate(-8deg) !important;
+    header.nav .nav-btn .btn-icon svg, header.nav .nav-link-btn .btn-icon svg {
+      width: 14px !important;
+      height: 14px !important;
     }
 
-    @keyframes shimmer {
-      0% { transform: translateX(-100%); opacity: 0; }
-      40% { opacity: 1; }
-      100% { transform: translateX(100%); opacity: 0; }
-    }
-
-    /* Standardized Brand Logo (Globally Uniform) */
-    .logo, .nav-brand {
-      display: flex !important;
-      align-items: center !important;
-      gap: 0.65rem !important;
-      text-decoration: none !important;
-      font-family: 'Plus Jakarta Sans', sans-serif !important;
-    }
-
+    /* Standardized Brand Logo */
     .logo-icon, .nav-logo, .brand-icon {
-      width: 2.4rem !important;
-      height: 2.4rem !important;
-      border-radius: 14px !important;
+      width: 2.3rem !important;
+      height: 2.3rem !important;
+      border-radius: 13px !important;
       background: linear-gradient(135deg, #6C63FF, #FF6B6B) !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
       font-weight: 800 !important;
-      font-size: 1.1rem !important;
+      font-size: 1.05rem !important;
       color: #fff !important;
-      box-shadow: 0 4px 0 #4B44CC, 0 8px 16px rgba(108, 99, 255, 0.3) !important;
-      transition: transform 0.3s ease, box-shadow 0.3s ease !important;
+      box-shadow: 0 4px 0 #4B44CC, 0 8px 16px rgba(108, 99, 255, 0.28) !important;
       box-sizing: border-box !important;
-    }
-    
-    .brand-icon svg {
-      width: 16px !important;
-      height: 16px !important;
-      stroke: #fff !important;
-    }
-
-    .logo:hover .logo-icon, .nav-brand:hover .nav-logo, .nav-brand:hover .brand-icon {
-      transform: translateY(-2px) scale(1.05) !important;
-      box-shadow: 0 6px 0 #4B44CC, 0 12px 22px rgba(108, 99, 255, 0.4) !important;
+      flex-shrink: 0 !important;
     }
 
     .logo span, .nav-title, .brand-name {
       font-family: 'Plus Jakarta Sans', sans-serif !important;
-      font-size: 1.25rem !important;
+      font-size: 1.2rem !important;
       font-weight: 800 !important;
-      color: #6C63FF !important;
+      color: ${isHomeHtml ? '#22D472' : '#6C63FF'} !important;
       letter-spacing: 0.02em !important;
     }
-    
-    /* Hide page specific tagline details next to brand in header on mobile */
-    .logo span span, .nav-title span {
-      font-weight: 400 !important;
-    }
-    @media (max-width: 580px) {
-      .logo span span, .nav-title span {
-        display: none !important;
-      }
-    }
 
-    /* Red Logout button style override */
-    header.nav .nav-user-info .logout-btn, nav.navbar .nav-user-info .logout-btn {
-      background: rgba(255, 107, 107, 0.12) !important;
-      color: #CC4444 !important;
-      border: 1px solid rgba(255, 107, 107, 0.35) !important;
-    }
-    header.nav .nav-user-info .logout-btn:hover, nav.navbar .nav-user-info .logout-btn:hover {
-      background: rgba(255, 107, 107, 0.22) !important;
-      border-color: #CC4444 !important;
-      color: #CC4444 !important;
+    @media (max-width: 580px) {
+      .logo span span, .nav-title span { display: none !important; }
     }
 
     /* Mobile drawer offsets for home.html to match the 70px navbar */
     .mobile-drawer {
       top: 70px !important;
-      height: calc(100vh - 70px) !important;
+      height: calc(100dvh - 70px) !important;
     }
     .drawer-overlay {
       inset: 70px 0 0 0 !important;
     }
 
-    /* Uniform Media Query Breakpoint at 1080px */
-    @media (max-width: 1080px) {
-      header.nav, nav.navbar {
-        padding: 0 1.25rem !important;
-        position: relative !important;
-      }
-      
-      .hamburger {
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: center !important;
-        align-items: center !important;
-        gap: 4px !important;
-        width: 38px !important;
-        height: 38px !important;
-        background: rgba(108, 99, 255, 0.08) !important;
-        border: none !important;
-        border-radius: 8px !important;
-        cursor: pointer !important;
-        z-index: 1001 !important;
-      }
-      .hamburger span {
-        display: block !important;
-        width: 20px !important;
-        height: 2px !important;
-        background: #6C63FF !important;
-        border-radius: 2px !important;
-        transition: transform 0.25s ease, opacity 0.25s ease !important;
-      }
-      .hamburger.active span:nth-child(1) {
-        transform: translateY(6px) rotate(45deg) !important;
-      }
-      .hamburger.active span:nth-child(2) {
-        opacity: 0 !important;
-      }
-      .hamburger.active span:nth-child(3) {
-        transform: translateY(-6px) rotate(-45deg) !important;
-      }
+    .hamburger {
+      display: none !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      align-items: center !important;
+      gap: 4px !important;
+      width: 38px !important;
+      height: 38px !important;
+      background: ${isHomeHtml ? 'rgba(34, 212, 114, 0.12)' : 'rgba(108, 99, 255, 0.1)'} !important;
+      border: 1px solid ${isHomeHtml ? 'rgba(34, 212, 114, 0.25)' : 'rgba(108, 99, 255, 0.22)'} !important;
+      border-radius: 10px !important;
+      cursor: pointer !important;
+      flex-shrink: 0 !important;
+      margin-left: auto !important;
+      z-index: 1001 !important;
+    }
+    .hamburger span {
+      display: block !important;
+      width: 19px !important;
+      height: 2px !important;
+      background: ${isHomeHtml ? '#22D472' : '#6C63FF'} !important;
+      border-radius: 2px !important;
+      transition: transform 0.25s ease, opacity 0.25s ease !important;
+    }
+    .hamburger.active span:nth-child(1),
+    .hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg) !important; }
+    .hamburger.active span:nth-child(2),
+    .hamburger.open span:nth-child(2) { opacity: 0 !important; }
+    .hamburger.active span:nth-child(3),
+    .hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg) !important; }
 
-      header.nav .nav-links, nav.navbar .nav-links {
-        display: none !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-        position: absolute !important;
-        top: 70px !important;
-        left: 0 !important;
-        right: 0 !important;
-        background: rgba(255, 255, 255, 0.98) !important;
-        backdrop-filter: blur(25px) !important;
-        -webkit-backdrop-filter: blur(25px) !important;
-        border-bottom: 2px solid rgba(108, 99, 255, 0.12) !important;
-        padding: 1.5rem !important;
-        gap: 0.8rem !important;
-        box-shadow: 0 12px 30px rgba(0,0,0,0.08) !important;
-        z-index: 1000 !important;
-        max-height: calc(100vh - 70px) !important;
-        overflow-y: auto !important;
-      }
-      header.nav .nav-links.open, nav.navbar .nav-links.open {
-        display: flex !important;
-      }
-      header.nav .nav-links .nav-btn, nav.navbar .nav-links .nav-btn {
-        width: 100% !important;
-        justify-content: center !important;
-        height: 42px !important;
-      }
-      .nav-user-info {
-        flex-direction: column !important;
-        width: 100% !important;
-        margin-left: 0 !important;
-        padding-top: 1rem !important;
-        border-top: 1px solid rgba(108, 99, 255, 0.12) !important;
-        gap: 0.8rem !important;
-      }
-      .nav-user-info span.nav-greeting {
-        width: 100% !important;
-        justify-content: center !important;
-        height: 38px !important;
-      }
-      .nav-user-info .nav-btn {
-        width: 100% !important;
-        justify-content: center !important;
-        height: 42px !important;
-      }
+    /* Auto-collapse when links + user profile do not fit inline, or on narrow screens */
+    header.nav.nav-collapsed .hamburger {
+      display: flex !important;
+    }
+
+    header.nav.nav-collapsed .nav-links {
+      display: none !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      justify-content: flex-start !important;
+      position: fixed !important;
+      top: 70px !important;
+      left: 0 !important;
+      right: 0 !important;
+      background: ${isHomeHtml ? 'rgba(11, 22, 37, 0.98)' : 'rgba(255, 255, 255, 0.98)'} !important;
+      backdrop-filter: blur(24px) !important;
+      -webkit-backdrop-filter: blur(24px) !important;
+      border-bottom: 2px solid rgba(108, 99, 255, 0.16) !important;
+      padding: 1rem 1.25rem 1.35rem !important;
+      gap: 0.55rem !important;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.14) !important;
+      z-index: 999 !important;
+      max-height: calc(100dvh - 70px) !important;
+      overflow-y: auto !important;
+    }
+
+    header.nav.nav-collapsed .nav-links.open {
+      display: flex !important;
+    }
+
+    header.nav.nav-collapsed .nav-links .nav-btn,
+    header.nav.nav-collapsed .nav-links .nav-link-btn {
+      width: 100% !important;
+      justify-content: center !important;
+      height: 40px !important;
+    }
+
+    header.nav.nav-collapsed .nav-user-info {
+      flex-direction: column !important;
+      width: 100% !important;
+      margin-left: 0 !important;
+      padding-top: 0.75rem !important;
+      border-top: 1px solid rgba(108, 99, 255, 0.14) !important;
+      gap: 0.6rem !important;
+    }
+
+    header.nav.nav-collapsed .user-profile-dropdown,
+    header.nav.nav-collapsed .profile-trigger-btn {
+      width: 100% !important;
+      max-width: none !important;
+      justify-content: space-between !important;
+      height: 40px !important;
+    }
+
+    header.nav.nav-collapsed .profile-dropdown-menu {
+      position: static !important;
+      width: 100% !important;
+      box-shadow: none !important;
+      border: 1px solid rgba(108, 99, 255, 0.12) !important;
+      margin-top: 0.35rem !important;
+      animation: none !important;
+    }
+
+    @media (max-width: 960px) {
+      header.nav:not(.is-measuring) .hamburger { display: flex !important; }
+      header.nav:not(.is-measuring) .nav-links:not(.open) { display: none !important; }
     }
   `;
   document.head.appendChild(styleEl);
 }
 
-// 8. Responsive hamburger logic injection
+// Dynamically detect inline overflow and toggle .nav-collapsed cleanly (no fixed width guesswork)
+function syncNavbarFit(header) {
+  if (!header) return;
+  const navContainer = header.querySelector('.nav-links, .nav-actions, #navLinks, #nav-links');
+  if (!navContainer) return;
+
+  const wasOpen = navContainer.classList.contains('open');
+  header.classList.add('is-measuring');
+  header.classList.remove('nav-collapsed');
+  if (wasOpen) navContainer.classList.remove('open');
+
+  const brand = header.querySelector('.nav-brand, .logo');
+  const brandW = brand ? brand.getBoundingClientRect().width : 0;
+  const linksW = navContainer.scrollWidth || navContainer.getBoundingClientRect().width;
+  const headerCS = window.getComputedStyle(header);
+  const padX = (parseFloat(headerCS.paddingLeft) || 0) + (parseFloat(headerCS.paddingRight) || 0);
+  const neededWidth = brandW + linksW + padX + 20;
+
+  const inlineFits = window.innerWidth > 960 &&
+    neededWidth <= header.clientWidth &&
+    header.scrollWidth <= header.clientWidth + 1 &&
+    navContainer.scrollWidth <= navContainer.clientWidth + 1;
+
+  header.classList.toggle('nav-collapsed', !inlineFits);
+  if (!inlineFits && wasOpen) {
+    navContainer.classList.add('open');
+  } else if (inlineFits) {
+    const hb = header.querySelector('.hamburger');
+    if (hb) {
+      hb.classList.remove('active', 'open');
+      hb.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  requestAnimationFrame(() => {
+    header.classList.remove('is-measuring');
+  });
+}
+
+function syncAllNavbarsFit() {
+  document.querySelectorAll('header.nav, nav.navbar').forEach(syncNavbarFit);
+}
+
+let navResizeObserverInitialized = false;
+
+// 8. Responsive hamburger + ResizeObserver fit measurement
 function setupResponsiveNav() {
   const header = document.querySelector('.nav, .navbar, .topnav');
   if (!header) return;
@@ -1062,8 +1073,6 @@ function setupResponsiveNav() {
   }
 
   let hamburger = header.querySelector('.hamburger');
-  
-  // Clone hamburger to strip static/clashing listeners
   if (hamburger) {
     const newHamburger = hamburger.cloneNode(true);
     hamburger.parentNode.replaceChild(newHamburger, hamburger);
@@ -1073,67 +1082,92 @@ function setupResponsiveNav() {
   const navContainer = header.querySelector('.nav-links, .nav-actions, #navLinks, #nav-links');
   const isPlayground = window.location.pathname.endsWith('home.html');
 
+  if (!hamburger && navContainer) {
+    hamburger = document.createElement('button');
+    hamburger.type = 'button';
+    hamburger.className = 'hamburger';
+    hamburger.setAttribute('aria-label', 'Toggle Menu');
+    hamburger.setAttribute('aria-expanded', 'false');
+    hamburger.innerHTML = '<span></span><span></span><span></span>';
+    header.insertBefore(hamburger, navContainer);
+  } else if (hamburger) {
+    hamburger.setAttribute('aria-expanded', 'false');
+  }
+
   if (isPlayground) {
     const drawer = document.getElementById('mobileDrawer');
     const overlay = document.getElementById('drawerOverlay');
-    
+
     if (hamburger && drawer) {
       hamburger.addEventListener('click', (e) => {
         e.stopPropagation();
         const isOpen = drawer.classList.toggle('open');
         if (overlay) overlay.classList.toggle('open', isOpen);
-        hamburger.classList.toggle('open', isOpen); // home.html style uses 'open' class
+        hamburger.classList.toggle('open', isOpen);
+        hamburger.setAttribute('aria-expanded', String(isOpen));
       });
-      
+
       if (overlay) {
         overlay.addEventListener('click', () => {
           drawer.classList.remove('open');
           overlay.classList.remove('open');
           hamburger.classList.remove('open');
+          hamburger.setAttribute('aria-expanded', 'false');
         });
       }
     }
-  } else {
-    // Standard pages using dropdown
-    if (!hamburger && navContainer) {
-      hamburger = document.createElement('button');
-      hamburger.className = 'hamburger';
-      hamburger.setAttribute('aria-label', 'Toggle Menu');
-      hamburger.innerHTML = '<span></span><span></span><span></span>';
-      header.appendChild(hamburger);
-    }
-    
-    if (hamburger && navContainer) {
-      hamburger.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isOpen = navContainer.classList.toggle('open');
-        hamburger.classList.toggle('active', isOpen);
-      });
-      
-      document.addEventListener('click', (e) => {
-        if (!header.contains(e.target)) {
-          navContainer.classList.remove('open');
-          hamburger.classList.remove('active');
-        }
-      });
-    }
+  } else if (hamburger && navContainer) {
+    hamburger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = navContainer.classList.toggle('open');
+      hamburger.classList.toggle('active', isOpen);
+      hamburger.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!header.contains(e.target)) {
+        navContainer.classList.remove('open');
+        hamburger.classList.remove('active');
+        hamburger.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && navContainer.classList.contains('open')) {
+        navContainer.classList.remove('open');
+        hamburger.classList.remove('active');
+        hamburger.setAttribute('aria-expanded', 'false');
+        hamburger.focus();
+      }
+    });
   }
 
-  // Close menus on link click
   const menus = document.querySelectorAll('.nav-links, .nav-actions, #navLinks, #nav-links, .mobile-drawer, #mobileDrawer');
   menus.forEach(menu => {
     menu.querySelectorAll('a').forEach(a => {
       a.addEventListener('click', () => {
         menu.classList.remove('open');
         if (hamburger) {
-          hamburger.classList.remove('active');
-          hamburger.classList.remove('open');
+          hamburger.classList.remove('active', 'open');
+          hamburger.setAttribute('aria-expanded', 'false');
         }
         const overlay = document.getElementById('drawerOverlay');
         if (overlay) overlay.classList.remove('open');
       });
     });
   });
+
+  syncNavbarFit(header);
+
+  if (!navResizeObserverInitialized && typeof ResizeObserver === 'function') {
+    navResizeObserverInitialized = true;
+    const ro = new ResizeObserver(() => syncAllNavbarsFit());
+    ro.observe(document.documentElement);
+    document.querySelectorAll('header.nav, .nav-links').forEach(el => ro.observe(el));
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(syncAllNavbarsFit).catch(() => {});
+    }
+  }
 }
 
 // 9. Easter egg clicks listener
