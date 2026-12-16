@@ -1,10 +1,9 @@
 // api/login-otp.js
-// Email/Password login: already-verified accounts sign in directly without OTP;
-// unverified accounts complete a one-time 6-digit Gmail OTP check and are permanently marked verified.
+// Email/Password login helper: OTP is only required during registration;
+// all logins proceed directly without sending OTP challenges.
 
 const { getAdminServices } = require('./_lib/firebase-admin');
-const { getMissingMailerEnv, isMailerConfigured } = require('./_lib/mailer');
-const { checkOtpCooldown, createAndSendOtpChallenge, verifyOtpChallenge } = require('./_lib/otp-store');
+const { verifyOtpChallenge } = require('./_lib/otp-store');
 const {
   applySecurityHeaders,
   isSameOriginRequest,
@@ -67,27 +66,8 @@ async function verifyPasswordWithFirebaseRest(email, password, apiKey) {
   return {
     ok: true,
     uid: data.localId,
-    email: String(data.email || email).toLowerCase(),
-    displayName: data.displayName || '',
-    idToken: data.idToken || ''
+    email: String(data.email || email).toLowerCase()
   };
-}
-
-async function lookupEmailVerifiedViaRest(idToken, apiKey) {
-  if (!idToken) return false;
-  try {
-    const endpoint = `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`;
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ idToken })
-    });
-    if (!response.ok) return false;
-    const data = await response.json();
-    return Boolean(data?.users?.[0]?.emailVerified);
-  } catch (_) {
-    return false;
-  }
 }
 
 async function handleSendOtp(req, res, body) {
@@ -132,9 +112,8 @@ async function handleSendOtp(req, res, body) {
     return;
   }
 
-  const { uid, email: verifiedEmail, displayName, idToken } = authCheck;
+  const { uid, email: verifiedEmail } = authCheck;
   const adminServices = getAdminServices();
-  let isEmailVerified = false;
 
   if (adminServices.configured) {
     try {
@@ -147,108 +126,28 @@ async function handleSendOtp(req, res, body) {
         });
         return;
       }
-      if (userSnap.exists && userSnap.data().emailVerified === true) {
-        isEmailVerified = true;
-      }
-
-      if (!isEmailVerified) {
-        const userRecord = await adminServices.auth.getUser(uid);
-        isEmailVerified = Boolean(userRecord.emailVerified);
-      }
     } catch (dbErr) {
       console.warn('Firestore/Admin pre-login check warning:', dbErr.message);
     }
-  } else {
-    isEmailVerified = await lookupEmailVerifiedViaRest(idToken, apiKey);
   }
 
-  // Verified users log in directly with NO OTP prompt
-  if (isEmailVerified) {
-    let customToken = null;
-    if (adminServices.configured) {
-      try {
-        customToken = await adminServices.auth.createCustomToken(uid);
-      } catch (tokenErr) {
-        console.warn('createCustomToken warning (falling back to credential sign-in):', tokenErr.message);
-      }
+  // OTP is only required at registration — all logins proceed directly without sending OTP
+  let customToken = null;
+  if (adminServices.configured) {
+    try {
+      customToken = await adminServices.auth.createCustomToken(uid);
+    } catch (tokenErr) {
+      console.warn('createCustomToken warning (falling back to credential sign-in):', tokenErr.message);
     }
-
-    setSignedCookie(
-      res,
-      req,
-      'edupy_otp_verified',
-      { uid, email: verifiedEmail, verifiedAt: Date.now() },
-      12 * 60 * 60
-    );
-
-    res.status(200).json({
-      ok: true,
-      otpRequired: false,
-      uid,
-      email: verifiedEmail,
-      customToken
-    });
-    return;
   }
 
-  // Unverified legacy account: perform one-time Gmail OTP verification
-  if (!isMailerConfigured()) {
-    res.status(503).json({
-      ok: false,
-      code: 'config/mailer-missing',
-      missingEnv: getMissingMailerEnv(),
-      error: 'Gmail OTP delivery is not configured on the server yet (missing GMAIL_USER or GMAIL_APP_PASSWORD).'
-    });
-    return;
-  }
-
-  const rateKey = `login_${uid}`;
-  const cooldown = await checkOtpCooldown({
-    req,
-    adminServices,
-    rateKey,
-    rateCookieName: 'edupy_otp_rl',
-    identifier: uid
+  res.status(200).json({
+    ok: true,
+    otpRequired: false,
+    uid,
+    email: verifiedEmail,
+    customToken
   });
-
-  if (cooldown.limited) {
-    res.status(429).json({
-      ok: false,
-      code: 'otp/rate-limited',
-      retryAfterSeconds: cooldown.retryAfterSeconds,
-      error: `Please wait ${cooldown.retryAfterSeconds}s before requesting a new verification code.`
-    });
-    return;
-  }
-
-  try {
-    const challenge = await createAndSendOtpChallenge({
-      req,
-      res,
-      adminServices,
-      purpose: 'login',
-      uid,
-      email: verifiedEmail,
-      displayName,
-      rateKey,
-      rateCookieName: 'edupy_otp_rl',
-      metaCookieName: 'edupy_otp_meta',
-      rateIdentifier: uid
-    });
-
-    res.status(200).json({
-      ok: true,
-      otpRequired: true,
-      ...challenge
-    });
-  } catch (mailErr) {
-    console.error('sendLoginOtpMail error:', mailErr);
-    res.status(502).json({
-      ok: false,
-      code: 'mailer/send-failed',
-      error: 'Failed to send verification code to your Gmail. Please check server Gmail SMTP settings.'
-    });
-  }
 }
 
 async function handleVerifyOtp(req, res, body) {

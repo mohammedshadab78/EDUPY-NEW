@@ -531,7 +531,7 @@
       <span id="alertMsg"></span>
     </div>
 
-    <!-- STEP 1: Email & Password Credentials -->
+    <!-- Email & Password Credentials -->
     <div id="credentialsStep">
       <div class="header-text">
         <h1 id="login-heading">Welcome Back!</h1>
@@ -599,7 +599,7 @@
 
       <div class="divider">or</div>
 
-      <!-- Google Login (already verified via Google OAuth) -->
+      <!-- Google Login -->
       <button type="button" class="btn-google" id="googleBtn">
         <svg viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
           <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -614,58 +614,6 @@
         New here? <a href="register.html">Create an account →</a>
       </div>
     </div>
-
-    <!-- STEP 2: One-Time Gmail 6-Digit OTP Verification (for unverified accounts only) -->
-    <div id="otpStep" hidden>
-      <div class="header-text">
-        <span class="step-badge">One-Time Email Verification</span>
-        <h2 id="otpHeading" tabindex="-1">Verify Your Gmail</h2>
-        <p>Your account hasn't been email-verified yet. Enter this one-time code — future logins won't ask for an OTP.</p>
-        <div class="email-target-pill" id="maskedEmailPill"></div>
-      </div>
-
-      <form id="otpForm" method="POST" aria-labelledby="otpHeading">
-        <div class="form-group">
-          <label class="form-label" for="otpInput">6-Digit Verification Code <span aria-hidden="true">*</span></label>
-          <p id="otp-format-hint" class="field-hint">
-            Enter the 6-digit code sent to your Gmail. You can paste the full code directly.
-          </p>
-          <input
-            class="input-field otp-input"
-            type="text"
-            id="otpInput"
-            name="otp"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            pattern="\d{6}"
-            maxlength="6"
-            placeholder="000000"
-            enterkeyhint="done"
-            required
-            aria-describedby="otp-format-hint"
-            aria-invalid="false"
-            data-error="otp-error"
-          >
-          <div id="otp-error" class="field-error">
-            <span role="img" aria-label="Error">❌</span> Please enter the exact 6-digit numeric code.
-          </div>
-
-          <div class="otp-timer-row">
-            <span id="otpExpiryText">Code expires in 05:00</span>
-            <span>Max 5 attempts</span>
-          </div>
-        </div>
-
-        <button class="btn-submit" type="submit" id="verifyOtpBtn">
-          <span>✅ Verify OTP &amp; Sign In</span>
-        </button>
-
-        <div class="otp-actions-row">
-          <button type="button" class="btn-secondary" id="resendOtpBtn" disabled>Resend (30s)</button>
-          <button type="button" class="btn-secondary" id="backToLoginBtn">← Back</button>
-        </div>
-      </form>
-    </div>
   </div>
 
   <!-- Toast -->
@@ -678,35 +626,15 @@
   <script src="firebase-config.js"></script>
 
   <script>
-    const credentialsStep = document.getElementById('credentialsStep');
-    const otpStep = document.getElementById('otpStep');
     const loginForm = document.getElementById('loginForm');
-    const otpForm = document.getElementById('otpForm');
     const emailInput = document.getElementById('email');
     const passwordInput = document.getElementById('password');
     const togglePasswordBtn = document.getElementById('togglePasswordBtn');
     const submitBtn = document.getElementById('submitBtn');
     const googleBtn = document.getElementById('googleBtn');
-    const otpHeading = document.getElementById('otpHeading');
-    const maskedEmailPill = document.getElementById('maskedEmailPill');
-    const otpInput = document.getElementById('otpInput');
-    const otpExpiryText = document.getElementById('otpExpiryText');
-    const verifyOtpBtn = document.getElementById('verifyOtpBtn');
-    const resendOtpBtn = document.getElementById('resendOtpBtn');
-    const backToLoginBtn = document.getElementById('backToLoginBtn');
     const alertBox = document.getElementById('alertBox');
     const alertIcon = document.getElementById('alertIcon');
     const alertMsg = document.getElementById('alertMsg');
-
-    // Held strictly in closure memory during the active 2-step login
-    let pendingAuth = {
-      email: '',
-      password: '',
-      challengeToken: '',
-      maskedEmail: ''
-    };
-    let expiryInterval = null;
-    let resendInterval = null;
 
     // Show reset confirmation banner if redirected from reset-password.html
     if (new URLSearchParams(window.location.search).get('reset') === 'success') {
@@ -722,16 +650,8 @@
       togglePasswordBtn.textContent = isVisible ? 'Show' : 'Hide';
     });
 
-    // Clean pasted OTP codes (e.g. "123 456" -> "123456") without blocking paste
-    otpInput.addEventListener('input', () => {
-      const digitsOnly = otpInput.value.replace(/\D/g, '').slice(0, 6);
-      if (otpInput.value !== digitsOnly) {
-        otpInput.value = digitsOnly;
-      }
-    });
-
     // Accessible validation syncing (:user-invalid + ARIA live announcer)
-    (function initFieldAccessibility(forms) {
+    (function initFieldAccessibility(form) {
       const supportsUserInvalid = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('selector(:user-invalid)');
       const dirty = new WeakMap();
       const announcer = document.createElement('div');
@@ -775,40 +695,38 @@
         }
       }
 
-      forms.forEach((form) => {
-        form.addEventListener('blur', (e) => {
-          const state = dirty.get(e.target) || { interacted: false, blurred: false };
-          state.blurred = true;
-          dirty.set(e.target, state);
-          syncField(e.target, true);
-        }, true);
+      form.addEventListener('blur', (e) => {
+        const state = dirty.get(e.target) || { interacted: false, blurred: false };
+        state.blurred = true;
+        dirty.set(e.target, state);
+        syncField(e.target, true);
+      }, true);
 
-        form.addEventListener('input', (e) => {
-          const state = dirty.get(e.target) || { interacted: false, blurred: false };
-          state.interacted = true;
-          dirty.set(e.target, state);
-          syncField(e.target, false);
-        });
+      form.addEventListener('input', (e) => {
+        const state = dirty.get(e.target) || { interacted: false, blurred: false };
+        state.interacted = true;
+        dirty.set(e.target, state);
+        syncField(e.target, false);
+      });
 
-        form.addEventListener('invalid', (e) => {
-          dirty.set(e.target, { interacted: true, blurred: true });
-          syncField(e.target, false);
-        }, true);
+      form.addEventListener('invalid', (e) => {
+        dirty.set(e.target, { interacted: true, blurred: true });
+        syncField(e.target, false);
+      }, true);
 
-        form.addEventListener('reset', () => {
-          setTimeout(() => {
-            [...form.elements].forEach((el) => {
-              dirty.delete(el);
-              el.classList.remove('user-invalid-fallback', 'user-valid-fallback');
-              if (el.matches('input')) {
-                el.setAttribute('aria-invalid', 'false');
-                linkError(el, false);
-              }
-            });
+      form.addEventListener('reset', () => {
+        setTimeout(() => {
+          [...form.elements].forEach((el) => {
+            dirty.delete(el);
+            el.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+            if (el.matches('input')) {
+              el.setAttribute('aria-invalid', 'false');
+              linkError(el, false);
+            }
           });
         });
       });
-    })([loginForm, otpForm]);
+    })(loginForm);
 
     function showAlert(msg, type = 'error') {
       alertMsg.textContent = msg;
@@ -826,131 +744,7 @@
       alertBox.style.display = 'none';
     }
 
-    function stopTimers() {
-      if (expiryInterval) {
-        clearInterval(expiryInterval);
-        expiryInterval = null;
-      }
-      if (resendInterval) {
-        clearInterval(resendInterval);
-        resendInterval = null;
-      }
-    }
-
-    function startTimers(expiresInSeconds, resendAfterSeconds) {
-      stopTimers();
-
-      let remainingExp = Math.max(0, Number(expiresInSeconds) || 300);
-      const renderExpiry = () => {
-        if (remainingExp <= 0) {
-          otpExpiryText.textContent = 'Code expired — please resend';
-          otpExpiryText.style.color = '#B83232';
-          clearInterval(expiryInterval);
-          expiryInterval = null;
-          return;
-        }
-        const mins = String(Math.floor(remainingExp / 60)).padStart(2, '0');
-        const secs = String(remainingExp % 60).padStart(2, '0');
-        otpExpiryText.textContent = `Code expires in ${mins}:${secs}`;
-        otpExpiryText.style.color = '';
-      };
-      renderExpiry();
-      expiryInterval = setInterval(() => {
-        remainingExp -= 1;
-        renderExpiry();
-      }, 1000);
-
-      let remainingResend = Math.max(0, Number(resendAfterSeconds) || 30);
-      const renderResend = () => {
-        if (remainingResend <= 0) {
-          resendOtpBtn.disabled = false;
-          resendOtpBtn.textContent = 'Resend OTP';
-          clearInterval(resendInterval);
-          resendInterval = null;
-          return;
-        }
-        resendOtpBtn.disabled = true;
-        resendOtpBtn.textContent = `Resend (${remainingResend}s)`;
-      };
-      renderResend();
-      resendInterval = setInterval(() => {
-        remainingResend -= 1;
-        renderResend();
-      }, 1000);
-    }
-
-    function enterOtpStep(data) {
-      pendingAuth.challengeToken = data.challengeToken;
-      pendingAuth.maskedEmail = data.maskedEmail || pendingAuth.email;
-
-      maskedEmailPill.textContent = pendingAuth.maskedEmail;
-      otpForm.reset();
-      credentialsStep.hidden = true;
-      otpStep.hidden = false;
-      startTimers(data.expiresInSeconds, data.resendAfterSeconds);
-      showAlert('Verification code sent to your Gmail! Enter the 6-digit OTP to finish logging in.', 'success');
-      otpInput.focus();
-    }
-
-    function returnToCredentialsStep() {
-      stopTimers();
-      pendingAuth.password = '';
-      pendingAuth.challengeToken = '';
-      otpStep.hidden = true;
-      credentialsStep.hidden = false;
-      hideAlert();
-      passwordInput.value = '';
-      passwordInput.focus();
-    }
-
-    async function requestLoginOtp(email, password) {
-      const response = await fetch('/api/login-otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'send', email, password })
-      });
-
-      let data = null;
-      try {
-        data = await response.json();
-      } catch (_) {
-        data = null;
-      }
-
-      if (!response.ok || !data || !data.ok) {
-        const message =
-          (data && data.error) ||
-          (response.status === 404
-            ? 'OTP API endpoint (/api/login-otp) is unavailable here. Deploy to Vercel or run via "vercel dev".'
-            : 'Unable to send Gmail OTP. Please try again.');
-        const err = new Error(message);
-        err.code = data && data.code;
-        err.retryAfterSeconds = data && data.retryAfterSeconds;
-        throw err;
-      }
-
-      return data;
-    }
-
-    async function completeFirebaseSignIn(customToken, email, password) {
-      await window.firebaseReady;
-
-      let signedIn = false;
-      if (customToken) {
-        try {
-          await window.auth.signInWithCustomToken(customToken);
-          signedIn = true;
-        } catch (customErr) {
-          console.warn('Custom token sign-in fallback:', customErr);
-        }
-      }
-
-      if (!signedIn) {
-        await window.auth.signInWithEmailAndPassword(email, password);
-      }
-    }
-
-    // Step 1: Verify Email/Password; sign straight in if already verified, else one-time OTP
+    // Direct Email/Password login (OTP is only required during registration)
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       hideAlert();
@@ -968,117 +762,40 @@
       const origHtml = submitBtn.innerHTML;
       submitBtn.innerHTML = '⏳ Signing in...';
 
-      try {
-        const otpResult = await requestLoginOtp(email, password);
-        if (!otpResult.otpRequired) {
-          submitBtn.innerHTML = '✅ Opening Dashboard...';
-          await completeFirebaseSignIn(otpResult.customToken, email, password);
-          return;
-        }
+      await window.firebaseReady;
 
-        pendingAuth.email = email;
-        pendingAuth.password = password;
-        enterOtpStep(otpResult);
+      try {
+        await window.auth.signInWithEmailAndPassword(email, password);
+        // OnAuthStateChanged in firebase-config.js handles redirect to dashboard.html
+      } catch (error) {
         submitBtn.disabled = false;
         submitBtn.innerHTML = origHtml;
-      } catch (error) {
-        console.error('Login Step 1 error:', error);
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = origHtml;
-        showAlert(error.message || 'Sign in failed. Please check your credentials.');
-        if (error.code === 'auth/invalid-credential') {
-          passwordInput.focus();
+        console.error('Login error:', error);
+
+        switch (error.code) {
+          case 'auth/user-not-found':
+          case 'auth/wrong-password':
+          case 'auth/invalid-credential':
+            showAlert('Incorrect email or password. Please try again.');
+            passwordInput.focus();
+            break;
+          case 'auth/invalid-email':
+            showAlert('Please enter a valid email address.');
+            emailInput.focus();
+            break;
+          case 'auth/user-disabled':
+            showAlert('This account has been disabled. Contact support.');
+            break;
+          case 'auth/too-many-requests':
+            showAlert('Too many login attempts. Try again later.');
+            break;
+          default:
+            showAlert(error.message || 'Sign in failed. Please try again.');
         }
       }
     });
 
-    // Step 2: Verify 6-Digit Gmail OTP & Complete Firebase Sign-In
-    otpForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      hideAlert();
-
-      const otp = otpInput.value.replace(/\D/g, '');
-      if (!/^\d{6}$/.test(otp)) {
-        showAlert('Please enter the 6-digit verification code sent to your Gmail.');
-        otpInput.focus();
-        return;
-      }
-
-      verifyOtpBtn.disabled = true;
-      const origHtml = verifyOtpBtn.innerHTML;
-      verifyOtpBtn.innerHTML = '⏳ Verifying OTP...';
-
-      try {
-        const response = await fetch('/api/login-otp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'verify',
-            challengeToken: pendingAuth.challengeToken,
-            otp
-          })
-        });
-
-        const data = await response.json().catch(() => null);
-        if (!response.ok || !data || !data.ok) {
-          throw new Error((data && data.error) || 'Invalid or expired OTP code.');
-        }
-
-        verifyOtpBtn.innerHTML = '✅ Verified! Opening Dashboard...';
-        stopTimers();
-
-        await completeFirebaseSignIn(data.customToken, pendingAuth.email, pendingAuth.password);
-
-        pendingAuth.password = '';
-        pendingAuth.challengeToken = '';
-        // onAuthStateChanged in firebase-config.js handles redirect to dashboard.html
-      } catch (error) {
-        console.error('OTP verify error:', error);
-        verifyOtpBtn.disabled = false;
-        verifyOtpBtn.innerHTML = origHtml;
-        showAlert(error.message || 'Verification failed. Please try again.');
-        otpInput.select();
-        otpInput.focus();
-      }
-    });
-
-    // Resend OTP
-    resendOtpBtn.addEventListener('click', async () => {
-      hideAlert();
-      if (!pendingAuth.email || !pendingAuth.password) {
-        returnToCredentialsStep();
-        return;
-      }
-
-      resendOtpBtn.disabled = true;
-      resendOtpBtn.textContent = 'Sending...';
-
-      try {
-        const otpResult = await requestLoginOtp(pendingAuth.email, pendingAuth.password);
-        if (!otpResult.otpRequired) {
-          stopTimers();
-          await completeFirebaseSignIn(otpResult.customToken, pendingAuth.email, pendingAuth.password);
-          return;
-        }
-        pendingAuth.challengeToken = otpResult.challengeToken;
-        otpInput.value = '';
-        startTimers(otpResult.expiresInSeconds, otpResult.resendAfterSeconds);
-        showAlert('A new 6-digit OTP has been sent to your Gmail!', 'success');
-        otpInput.focus();
-      } catch (error) {
-        showAlert(error.message || 'Could not resend OTP right now.');
-        if (error.retryAfterSeconds) {
-          startTimers(300, error.retryAfterSeconds);
-        } else {
-          resendOtpBtn.disabled = false;
-          resendOtpBtn.textContent = 'Resend OTP';
-        }
-      }
-    });
-
-    backToLoginBtn.addEventListener('click', returnToCredentialsStep);
-
-    // Google login (skips OTP since Google OAuth already verifies Gmail ownership)
+    // Google login
     googleBtn.addEventListener('click', async () => {
       hideAlert();
       await window.firebaseReady;
