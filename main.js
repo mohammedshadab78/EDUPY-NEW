@@ -1319,10 +1319,6 @@ let callMethod = () => { throw new Error("callMethod not ready"); };
 
 function createInterpreter(outputFn, runtimeOpts = {}) {
   const inputQueue = Array.isArray(runtimeOpts.inputs) ? [...runtimeOpts.inputs] : null;
-  const turtleApi = (typeof EduPyTurtle !== "undefined"
-    ? EduPyTurtle
-    : (typeof require === "function" ? require("./edupy-turtle.js") : null));
-  const turtleEngine = runtimeOpts.turtleEngine || (turtleApi ? turtleApi.createTurtleEngine() : null);
   // ===== BUILT-IN MODULES =====
   const mathModule = {
     pi: Math.PI, e: Math.E, tau: 2 * Math.PI, inf: Infinity, nan: NaN,
@@ -1858,7 +1854,6 @@ function createInterpreter(outputFn, runtimeOpts = {}) {
     os: osModule, sys: sysModule, json: jsonModule, collections: collectionsModule,
     re: globalScope.re, itertools: globalScope.itertools, functools: globalScope.functools,
     time: globalScope.time,
-    turtle: (turtleApi && turtleEngine) ? turtleApi.createTurtleModule(turtleEngine) : undefined,
     string: {
       ascii_letters: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
       ascii_lowercase: "abcdefghijklmnopqrstuvwxyz",
@@ -2974,21 +2969,15 @@ function runEduPyCode(code, opts = {}) {
   const tokens = tokenize(code);
   const parser = createParser(tokens);
   const ast = parser.parseProgram();
-  const turtleApi = (typeof EduPyTurtle !== "undefined"
-    ? EduPyTurtle
-    : (typeof require === "function" ? require("./edupy-turtle.js") : null));
-  const turtleEngine = opts.turtleEngine || (turtleApi ? turtleApi.createTurtleEngine() : null);
   const interp = createInterpreter(addLine, {
     inputs: opts.inputs,
-    onInput: opts.onInput,
-    turtleEngine
+    onInput: opts.onInput
   });
   const result = interp.run(ast);
   return {
     ok: true,
     outputLines,
     ast,
-    turtleEngine,
     result,
     globalScope: interp.getGlobalScope(),
     ms: Date.now() - t0
