@@ -23,6 +23,7 @@
 
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { max-width: 100%; scroll-padding-top: 84px; }
 
     :root {
       --purple: #6C63FF;
@@ -49,9 +50,10 @@
       font-family: 'Inter', sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
+      overflow-wrap: break-word;
     }
 
     button { cursor: pointer; font-family: inherit; }
@@ -160,15 +162,25 @@
 
     @media (max-width: 960px) {
       .app-container {
-        grid-template-columns: 1fr;
-        padding: 1rem;
+        grid-template-columns: minmax(0, 1fr);
+        padding: 1rem max(1rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+      }
+      .challenge-list {
+        max-height: 220px;
+      }
+      .CodeMirror {
+        height: clamp(230px, 40dvh, 320px);
+      }
+      .CodeMirror textarea {
+        font-size: 16px !important;
       }
     }
 
-    .sidebar {
+    .sidebar, .workspace {
       display: flex;
       flex-direction: column;
       gap: 1rem;
+      min-inline-size: 0;
     }
 
     .panel-card {
@@ -177,6 +189,7 @@
       padding: 1.25rem;
       border: 1.5px solid var(--border);
       box-shadow: var(--shadow);
+      min-inline-size: 0;
     }
 
     .panel-title {
@@ -368,7 +381,7 @@
 
     .samples-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
       gap: 0.65rem;
     }
 
@@ -380,6 +393,9 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.77rem;
       line-height: 1.5;
+      min-inline-size: 0;
+      overflow-x: auto;
+      overflow-wrap: anywhere;
     }
 
     .sample-label {
@@ -399,6 +415,7 @@
       overflow: hidden;
       border: 1.5px solid #1E293B;
       box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
+      min-inline-size: 0;
     }
 
     .editor-toolbar {
@@ -526,6 +543,8 @@
       color: #334155;
       display: grid;
       gap: 0.25rem;
+      overflow-x: auto;
+      overflow-wrap: anywhere;
     }
 
     .test-err {
@@ -534,6 +553,7 @@
       font-size: 0.78rem;
       color: var(--coral-dk);
       white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
 
     .btn-outline {
@@ -553,12 +573,36 @@
       margin: auto;
       max-width: 480px;
       width: calc(100% - 2rem);
+      max-block-size: 88dvh;
+      overflow-y: auto;
       border: 1.5px solid var(--border);
       border-radius: var(--r-xl);
       padding: 1.5rem;
       background: #fff;
       color: var(--text);
       box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    }
+
+    @media (max-width: 560px) {
+      .panel-card { padding: 1rem; border-radius: 16px; }
+      .editor-toolbar { padding: 0.65rem 0.75rem; }
+      .toolbar-left, .toolbar-right { width: 100%; justify-content: space-between; }
+      .btn-submit { flex: 1 1 100%; justify-content: center; }
+      .toolbar-right .btn-tool-dark { flex: 1 1 auto; text-align: center; }
+      .progress-summary { grid-template-columns: 1fr 1fr; }
+      dialog { padding: 1.15rem; width: calc(100% - 1.25rem); }
+    }
+
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+      .filter-pill,
+      .btn-submit,
+      .btn-tool-dark,
+      .btn-outline,
+      .challenge-item {
+        min-block-size: var(--target-size);
+      }
+      .CodeMirror textarea { font-size: 16px !important; }
     }
     dialog:modal { overscroll-behavior: contain; }
     dialog::backdrop {
@@ -749,6 +793,7 @@
       let selectedRuntime = "edupy";
       let isGrading = false;
 
+      const chWrapQuery = window.matchMedia ? window.matchMedia("(max-width: 960px)") : null;
       const editor = CodeMirror.fromTextArea(document.getElementById("challengeCode"), {
         lineNumbers: true,
         mode: "python",
@@ -757,12 +802,21 @@
         indentUnit: 4,
         indentWithTabs: false,
         smartIndent: true,
+        lineWrapping: chWrapQuery ? chWrapQuery.matches : false,
         extraKeys: {
           "Tab": (cm) => cm.replaceSelection("    ", "end"),
           "Ctrl-Enter": () => gradeActiveChallenge(),
           "Cmd-Enter": () => gradeActiveChallenge()
         }
       });
+      if (chWrapQuery) {
+        const syncChWrap = () => {
+          editor.setOption("lineWrapping", chWrapQuery.matches);
+          editor.refresh();
+        };
+        if (chWrapQuery.addEventListener) chWrapQuery.addEventListener("change", syncChWrap);
+        else if (chWrapQuery.addListener) chWrapQuery.addListener(syncChWrap);
+      }
 
       const listEl = document.getElementById("challengeList");
       const solvedCounterEl = document.getElementById("solvedCounter");

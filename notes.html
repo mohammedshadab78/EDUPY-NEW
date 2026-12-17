@@ -36,7 +36,7 @@
 
     html, body {
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-wrap: break-word;
     }
 
     html { scroll-behavior: smooth; scroll-padding-top: 78px; font-size: 16px; }
@@ -48,7 +48,7 @@
         radial-gradient(circle at 20% 10%, rgba(124,92,191,0.08) 0%, transparent 50%),
         radial-gradient(circle at 80% 80%, rgba(46,184,166,0.06) 0%, transparent 50%);
       color: var(--ink);
-      min-height: 100vh;
+      min-height: 100dvh;
     }
 
     /* ══════════ NAVBAR ══════════ */
@@ -117,9 +117,9 @@
     /* ══════════ LAYOUT ══════════ */
     .page-wrap {
       max-width: 1300px; margin: 0 auto;
-      padding: 1.5rem 1rem 4rem;
+      padding: 1.5rem max(1rem, env(safe-area-inset-right)) max(4rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
       display: grid;
-      grid-template-columns: 240px 1fr;
+      grid-template-columns: 240px minmax(0, 1fr);
       gap: 1.6rem;
       align-items: start;
     }
@@ -475,8 +475,8 @@
 
     /* ══════════ MOBILE ══════════ */
     @media (max-width: 880px) {
-      .page-wrap { grid-template-columns: 1fr; }
-      .sidebar { position: static; max-height: 260px; }
+      .page-wrap { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { position: static; max-height: 240px; overflow-y: auto; }
       .hero h1 { font-size: 2rem; }
     }
     @media (max-width: 520px) {
@@ -485,6 +485,13 @@
       .card-title { font-size: 1.3rem; }
       .hero { padding: 1.2rem 1.1rem; }
       .hero h1 { font-size: 1.7rem; }
+      .material-footer { flex-direction: column; align-items: flex-start; }
+    }
+    @media (pointer: coarse) {
+      .nav-btn, .lang-btn, .btn-mat, .back-top, .materials-toggle-btn, .copy-btn {
+        min-block-size: 44px;
+      }
+      .copy-btn { padding: 6px 12px; }
     }
     /* ══════════ STUDY MATERIALS ══════════ */
     .materials-toggle-btn {
@@ -587,7 +594,7 @@
     }
     .materials-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
       gap: 1rem;
     }
     .material-item {
@@ -598,6 +605,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      min-inline-size: 0;
       transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
     .material-item:hover {

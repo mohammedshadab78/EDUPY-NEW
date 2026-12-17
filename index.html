@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <title>EduPy – Learn Python the Smart Way</title>
      <link rel="icon" href="logo.png">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="google-site-verification" content="l7MD5Tojy8BnZu-SJ4lK96MYp4Wbj_KjHb412d24Bpk" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -43,13 +43,17 @@
 
         html {
             scroll-behavior: smooth;
+            scroll-padding-top: 84px;
+            max-width: 100%;
         }
 
         body {
             font-family: var(--font-body);
             background: var(--bg);
             color: var(--text);
-            overflow-x: hidden;
+            min-height: 100dvh;
+            overflow-wrap: break-word;
+            max-width: 100%;
         }
 
         /* ─── NAV ──────────────────────────────────────────────────── */
@@ -1311,6 +1315,9 @@
         }
 
         @media (max-width: 420px) {
+            .hero {
+                padding: 5.5rem 1rem 2.25rem;
+            }
             .hero-actions {
                 flex-direction: column;
                 align-items: center;
@@ -1320,6 +1327,12 @@
                 width: 100%;
                 justify-content: center;
                 max-width: 280px;
+            }
+        }
+
+        @media (pointer: coarse) {
+            .clay-btn, .glass-btn, .nav-btn {
+                min-block-size: 44px;
             }
         }
     </style>

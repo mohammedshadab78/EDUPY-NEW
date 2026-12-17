@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>EduPy – Python Practice Playground</title>
   <link rel="icon" href="logo.png">
   <link rel="stylesheet" href="style.css" />
@@ -30,7 +30,7 @@
       <span class="nav-title">EduPy</span>
     </a>
 
-    <button class="hamburger" id="hamburger" aria-label="Menu">
+    <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="mobileDrawer">
       <span></span><span></span><span></span>
     </button>
 
@@ -40,7 +40,11 @@
   </header>
 
   <!-- Mobile drawer -->
-  <div class="mobile-drawer" id="mobileDrawer">
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <span class="drawer-title">EduPy Menu</span>
+      <button type="button" class="drawer-close-btn" id="drawerCloseBtn" aria-label="Close navigation menu">&times;</button>
+    </div>
     <a href="projects.html" class="drawer-link">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
       Projects
@@ -152,7 +156,21 @@
           </span>
         </div>
 
-        <textarea id="code" spellcheck="false" aria-label="Code editor"></textarea>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code editor"></textarea>
+
+        <div class="mobile-py-keys" id="mobilePyKeys" role="toolbar" aria-label="Quick Python symbols">
+          <button type="button" class="py-key-btn" data-insert="    " title="Indent 4 spaces">Tab</button>
+          <button type="button" class="py-key-btn" data-pair="()" title="Parentheses">()</button>
+          <button type="button" class="py-key-btn" data-pair='""' title="Double quotes">""</button>
+          <button type="button" class="py-key-btn" data-pair="''" title="Single quotes">''</button>
+          <button type="button" class="py-key-btn" data-insert=":" title="Colon">:</button>
+          <button type="button" class="py-key-btn" data-insert="=" title="Equals">=</button>
+          <button type="button" class="py-key-btn" data-insert="#" title="Comment">#</button>
+          <button type="button" class="py-key-btn" data-pair="[]" title="Brackets">[]</button>
+          <button type="button" class="py-key-btn" data-insert="_" title="Underscore">_</button>
+          <button type="button" class="py-key-btn" data-action="undo" aria-label="Undo edit" title="Undo">&#8617;</button>
+          <button type="button" class="py-key-btn" data-action="redo" aria-label="Redo edit" title="Redo">&#8618;</button>
+        </div>
 
         <div class="editor-footer">
           <span class="hint-text">
@@ -405,18 +423,34 @@ t.end_fill()</code></pre>
 
   <script>
     // ── Hamburger / mobile drawer ──────────────────────────────────────
-    const hamburger = document.getElementById('hamburger');
-    const drawer    = document.getElementById('mobileDrawer');
-    const overlay   = document.getElementById('drawerOverlay');
+    const drawer         = document.getElementById('mobileDrawer');
+    const overlay        = document.getElementById('drawerOverlay');
+    const drawerCloseBtn = document.getElementById('drawerCloseBtn');
 
     function toggleDrawer(open) {
-      hamburger.classList.toggle('open', open);
-      drawer.classList.toggle('open', open);
-      overlay.classList.toggle('open', open);
-      document.body.classList.toggle('drawer-open', open);
+      const nextState = Boolean(open);
+      const liveHamburger = document.getElementById('hamburger');
+      if (liveHamburger) {
+        liveHamburger.classList.toggle('open', nextState);
+        liveHamburger.setAttribute('aria-expanded', String(nextState));
+      }
+      drawer.classList.toggle('open', nextState);
+      drawer.setAttribute('aria-hidden', String(!nextState));
+      overlay.classList.toggle('open', nextState);
+      document.body.classList.toggle('drawer-open', nextState);
+      if (nextState && drawerCloseBtn) {
+        drawerCloseBtn.focus();
+      } else if (!nextState && document.activeElement && drawer.contains(document.activeElement) && liveHamburger) {
+        liveHamburger.focus();
+      }
     }
-    hamburger.addEventListener('click', () => toggleDrawer(!drawer.classList.contains('open')));
+    const initHamburger = document.getElementById('hamburger');
+    if (initHamburger) initHamburger.addEventListener('click', () => toggleDrawer(!drawer.classList.contains('open')));
     overlay.addEventListener('click', () => toggleDrawer(false));
+    if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => toggleDrawer(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer.classList.contains('open')) toggleDrawer(false);
+    });
     drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => toggleDrawer(false)));
     document.getElementById('drawerRunBtn').addEventListener('click', () => toggleDrawer(false));
   </script>

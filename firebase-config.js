@@ -440,11 +440,13 @@ function rebuildNavbarLinks(user) {
   // 2. Rebuild Mobile Drawer (if it exists)
   const mobileDrawers = document.querySelectorAll('.mobile-drawer, #mobileDrawer');
   mobileDrawers.forEach(drawer => {
+    const drawerHeader = drawer.querySelector('.drawer-header');
     const drawerRunBtn = drawer.querySelector('.drawer-run-btn, #drawerRunBtn');
     const divider = drawer.querySelector('.drawer-divider');
     const drawerUserInfo = drawer.querySelector('.drawer-user-info');
 
     drawer.innerHTML = '';
+    if (drawerHeader) drawer.appendChild(drawerHeader);
 
     links.forEach(lnk => {
       const a = document.createElement('a');
@@ -651,7 +653,7 @@ function injectNavStyles() {
       width: 100% !important;
       max-width: 100vw !important;
       height: 70px !important;
-      padding: 0 1.4rem !important;
+      padding: 0 max(1.2rem, env(safe-area-inset-right)) 0 max(1.2rem, env(safe-area-inset-left)) !important;
       box-sizing: border-box !important;
       position: ${positionStyle} !important;
       top: 0 !important;
@@ -906,13 +908,15 @@ function injectNavStyles() {
       .logo span span, .nav-title span { display: none !important; }
     }
 
-    /* Mobile drawer offsets for home.html to match the 70px navbar */
+    /* Mobile drawer overlays the full viewport cleanly on home.html */
     .mobile-drawer {
-      top: 70px !important;
-      height: calc(100dvh - 70px) !important;
+      top: 0 !important;
+      height: 100svh !important;
+      z-index: 1200 !important;
     }
     .drawer-overlay {
-      inset: 70px 0 0 0 !important;
+      inset: 0 !important;
+      z-index: 1150 !important;
     }
 
     .hamburger {
@@ -1013,6 +1017,19 @@ function injectNavStyles() {
       header.nav:not(.is-measuring) .hamburger { display: flex !important; }
       header.nav:not(.is-measuring) .nav-links:not(.open) { display: none !important; }
     }
+
+    @media (pointer: coarse) {
+      header.nav .hamburger {
+        min-inline-size: 44px !important;
+        min-block-size: 44px !important;
+      }
+      header.nav.nav-collapsed .nav-links .nav-btn,
+      header.nav.nav-collapsed .nav-links .nav-link-btn,
+      header.nav.nav-collapsed .profile-trigger-btn,
+      .profile-dropdown-item {
+        min-block-size: 44px !important;
+      }
+    }
   `;
   document.head.appendChild(styleEl);
 }
@@ -1099,20 +1116,40 @@ function setupResponsiveNav() {
     const overlay = document.getElementById('drawerOverlay');
 
     if (hamburger && drawer) {
+      const setDrawerOpen = (isOpen) => {
+        const next = Boolean(isOpen);
+        drawer.classList.toggle('open', next);
+        drawer.setAttribute('aria-hidden', String(!next));
+        if (overlay) overlay.classList.toggle('open', next);
+        hamburger.classList.toggle('open', next);
+        hamburger.setAttribute('aria-expanded', String(next));
+        document.body.classList.toggle('drawer-open', next);
+      };
+
       hamburger.addEventListener('click', (e) => {
         e.stopPropagation();
-        const isOpen = drawer.classList.toggle('open');
-        if (overlay) overlay.classList.toggle('open', isOpen);
-        hamburger.classList.toggle('open', isOpen);
-        hamburger.setAttribute('aria-expanded', String(isOpen));
+        setDrawerOpen(!drawer.classList.contains('open'));
       });
 
       if (overlay) {
-        overlay.addEventListener('click', () => {
-          drawer.classList.remove('open');
-          overlay.classList.remove('open');
-          hamburger.classList.remove('open');
-          hamburger.setAttribute('aria-expanded', 'false');
+        overlay.addEventListener('click', () => setDrawerOpen(false));
+      }
+      const closeEl = drawer.querySelector('#drawerCloseBtn');
+      if (closeEl && !closeEl.dataset.fbBound) {
+        closeEl.dataset.fbBound = '1';
+        closeEl.addEventListener('click', () => {
+          setDrawerOpen(false);
+          hamburger.focus();
+        });
+      }
+      if (!drawer.dataset.fbKeyBound) {
+        drawer.dataset.fbKeyBound = '1';
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && drawer.classList.contains('open')) {
+            setDrawerOpen(false);
+            const liveHb = document.getElementById('hamburger');
+            if (liveHb) liveHb.focus();
+          }
         });
       }
     }
@@ -1240,9 +1277,9 @@ Type 'help' for a list of available systems.
         pointer-events: auto;
       }
       .secret-terminal-window {
-        width: 92%;
+        width: min(92dvw, 620px);
         max-width: 620px;
-        height: 420px;
+        height: min(420px, 82dvh);
         background: #050508;
         border: 2px solid #6c63ff;
         border-radius: 14px;
@@ -1277,6 +1314,8 @@ Type 'help' for a list of available systems.
         font-size: 1.3rem;
         cursor: pointer;
         line-height: 1;
+        min-inline-size: 44px;
+        min-block-size: 44px;
       }
       .terminal-close:hover {
         color: #ff5555;
@@ -1312,9 +1351,10 @@ Type 'help' for a list of available systems.
         border: none;
         color: inherit;
         font-family: inherit;
-        font-size: inherit;
+        font-size: max(16px, 0.85rem);
         outline: none;
         flex-grow: 1;
+        min-width: 0;
         caret-color: currentColor;
       }
       

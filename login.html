@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>EduPy – Log In to Your Journey</title>
   <link rel="icon" href="logo.png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
@@ -32,16 +32,21 @@
       box-sizing: border-box;
     }
 
+    html, body {
+      max-width: 100%;
+    }
+
     body {
       font-family: 'Inter', sans-serif;
       background: linear-gradient(135deg, #F0F4FF 0%, #FFF0F5 100%);
       color: var(--text);
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 1.5rem;
+      padding: max(1.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+      overflow-wrap: break-word;
     }
 
     .visually-hidden:where(:not(:focus-within, :active)) {
@@ -494,13 +499,13 @@
 
     .toast {
       position: fixed;
-      bottom: 2rem;
+      bottom: max(1.5rem, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%) translateY(100px);
       background: #1e1b4b;
       color: #fff;
       padding: 0.75rem 1.5rem;
-      border-radius: 40px;
+      border-radius: 20px;
       font-size: 0.82rem;
       font-weight: 700;
       box-shadow: 0 8px 24px rgba(0,0,0,0.15);
@@ -508,11 +513,24 @@
       transition: transform 0.35s var(--ease), opacity 0.3s;
       opacity: 0;
       pointer-events: none;
+      max-width: min(440px, calc(100dvw - 24px));
+      white-space: normal;
+      text-align: center;
     }
 
     .toast.show {
       transform: translateX(-50%) translateY(0);
       opacity: 1;
+    }
+
+    @media (max-width: 440px) {
+      .login-container { padding: 1.75rem 1.25rem; border-radius: 20px; }
+      .otp-input { font-size: 1.25rem; letter-spacing: 0.25em; }
+      .otp-actions-row { grid-template-columns: 1fr; }
+    }
+
+    @media (pointer: coarse) {
+      .toggle-pw-btn, .btn-secondary, .btn-submit, .btn-google { min-block-size: 44px; }
     }
   </style>
 </head>

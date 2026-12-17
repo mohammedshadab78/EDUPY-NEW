@@ -22,10 +22,10 @@
     }
     html, body {
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-wrap: break-word;
     }
     html{scroll-behavior:smooth;scroll-padding-top:90px;}
-    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;}
     button{cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inherit;}
 
     /* ── NAVBAR ── */
@@ -38,7 +38,7 @@
 
     /* ── VIEWS ── */
     .view{display:none;}.view.active{display:block;}
-    .app{max-width:1200px;margin:0 auto;padding:2rem 1rem 3rem;}
+    .app{max-width:1200px;margin:0 auto;padding:2rem max(1rem,env(safe-area-inset-right)) max(3rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));}
 
     /* ── HERO ── */
     .hero{margin-bottom:2rem;}
@@ -54,8 +54,8 @@
     .prog-text{font-size:.8rem;color:var(--muted);font-weight:600;white-space:nowrap;}
 
     /* ── LEVEL GRID ── */
-    .level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.2rem;}
-    .level-card{background:var(--card);border-radius:var(--r-xl);padding:1.5rem;box-shadow:var(--shadow);border:2px solid transparent;position:relative;overflow:hidden;transition:transform .22s var(--ease),box-shadow .22s,border-color .22s;}
+    .level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:1.2rem;}
+    .level-card{background:var(--card);border-radius:var(--r-xl);padding:1.5rem;box-shadow:var(--shadow);border:2px solid transparent;position:relative;overflow:hidden;min-inline-size:0;transition:transform .22s var(--ease),box-shadow .22s,border-color .22s;}
     .level-card:hover{transform:translateY(-4px);box-shadow:0 20px 36px -10px rgba(108,99,255,.18);}
     .level-card.earned{border-color:var(--gold);}
     .level-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:var(--r-xl) var(--r-xl) 0 0;}
@@ -187,9 +187,13 @@
       .level-grid{grid-template-columns:1fr;}
     }
     @media(max-width:480px){
-      .app{padding:1.2rem .8rem 2.5rem;}
+      .app{padding:1.2rem max(.8rem,env(safe-area-inset-right)) max(2.5rem,env(safe-area-inset-bottom)) max(.8rem,env(safe-area-inset-left));}
       .navbar{padding:.6rem .8rem;}
       .overall-progress{padding:.8rem 1rem;}
+      .score-display{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+    }
+    @media(pointer:coarse){
+      .start-btn,.option-btn,.next-btn,.res-btn,.nav-btn{min-block-size:44px;}
     }
   </style>
   <!-- Firebase SDKs -->

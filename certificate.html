@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>EduPy – Certificate Generator</title>
   <link rel="icon" href="logo.png">
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Syne:wght@700;800&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
@@ -20,8 +20,8 @@
       --bg: #F0F4FF; --card: #fff; --text: #2D2B55; --muted: #8884B0;
     }
 
-    html { scroll-behavior: smooth; max-width: 100%; overflow-x: hidden; }
-    body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; max-width: 100%; overflow-x: hidden; }
+    html { scroll-behavior: smooth; max-width: 100%; scroll-padding-top: 84px; }
+    body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100dvh; max-width: 100%; overflow-wrap: break-word; }
 
     /* ── NAVBAR ── */
     .navbar {
@@ -44,7 +44,7 @@
     }
 
     /* ── CONTAINER ── */
-    .container { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+    .container { max-width: 960px; margin: 0 auto; padding: 1.5rem max(1rem, env(safe-area-inset-right)) max(4rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }
 
     /* ── PAGE HEADER ── */
     .page-header { text-align: center; margin-bottom: 1.8rem; }
@@ -325,6 +325,9 @@
     .footer a { color: inherit; text-decoration: none; }
     @media (max-width: 480px) {
       .footer { flex-direction: column; text-align: center; align-items: center; }
+    }
+    @media (pointer: coarse) {
+      .btn-generate, .btn-download, .btn-share, .nav-btn { min-block-size: 44px; }
     }
 
     @page {

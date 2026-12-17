@@ -3140,6 +3140,7 @@ print(f"Age is {age} and pi is {3.14159:.2f}")
 
   // ── CodeMirror init ────────────────────────────────────────────────────
   const codeTextarea = document.getElementById("code");
+  const mobileWrapQuery = window.matchMedia ? window.matchMedia("(max-width: 920px)") : null;
   const editor = CodeMirror.fromTextArea(codeTextarea, {
     lineNumbers: true,
     mode: "python",
@@ -3148,8 +3149,54 @@ print(f"Age is {age} and pi is {3.14159:.2f}")
     indentUnit: 4,
     indentWithTabs: false,
     smartIndent: true,
+    lineWrapping: mobileWrapQuery ? mobileWrapQuery.matches : false,
     extraKeys: { "Ctrl-Enter": runCurrentCode, "Cmd-Enter": runCurrentCode },
   });
+
+  if (mobileWrapQuery) {
+    const syncWrapping = () => {
+      editor.setOption("lineWrapping", mobileWrapQuery.matches);
+      editor.refresh();
+    };
+    if (mobileWrapQuery.addEventListener) mobileWrapQuery.addEventListener("change", syncWrapping);
+    else if (mobileWrapQuery.addListener) mobileWrapQuery.addListener(syncWrapping);
+  }
+
+  // ── Mobile quick Python symbols bar ────────────────────────────────────
+  const mobilePyKeys = document.getElementById("mobilePyKeys");
+  if (mobilePyKeys) {
+    const keepFocus = (e) => {
+      if (e.target.closest(".py-key-btn")) e.preventDefault();
+    };
+    mobilePyKeys.addEventListener("mousedown", keepFocus);
+    mobilePyKeys.addEventListener("pointerdown", keepFocus);
+    mobilePyKeys.addEventListener("click", (e) => {
+      const btn = e.target.closest(".py-key-btn");
+      if (!btn) return;
+      const doc = editor.getDoc();
+      const action = btn.dataset.action;
+      if (action === "undo") {
+        editor.undo();
+      } else if (action === "redo") {
+        editor.redo();
+      } else if (btn.dataset.pair) {
+        const pair = btn.dataset.pair;
+        const openCh = pair[0];
+        const closeCh = pair[1] || "";
+        const sel = doc.getSelection();
+        if (sel) {
+          doc.replaceSelection(openCh + sel + closeCh, "around");
+        } else {
+          const cur = doc.getCursor();
+          doc.replaceSelection(openCh + closeCh);
+          doc.setCursor({ line: cur.line, ch: cur.ch + openCh.length });
+        }
+      } else if (typeof btn.dataset.insert === "string") {
+        doc.replaceSelection(btn.dataset.insert);
+      }
+      editor.focus();
+    });
+  }
 
   // ── Load initial state ─────────────────────────────────────────────────
   const urlParams = new URLSearchParams(location.search);
@@ -3649,8 +3696,10 @@ print(f"Age is {age} and pi is {3.14159:.2f}")
   function toggleQuickRef() {
     qrOpen = !qrOpen;
     quickRef.classList.toggle("open", qrOpen);
+    quickRef.setAttribute("aria-hidden", String(!qrOpen));
     document.querySelectorAll(".quick-ref-btn").forEach(btn => {
       btn.classList.toggle("active", qrOpen);
+      btn.setAttribute("aria-expanded", String(qrOpen));
       const lbl = btn.querySelector(".qr-label");
       if (lbl) lbl.textContent = qrOpen ? "Hide Reference" : "Quick Reference";
       const chev = btn.querySelector(".qr-chevron");
