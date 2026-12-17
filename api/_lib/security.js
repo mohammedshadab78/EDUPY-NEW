@@ -51,7 +51,7 @@ function resolveSafeBaseUrl(req) {
   if (process.env.VERCEL_URL) {
     return `https://${process.env.VERCEL_URL}`;
   }
-  return 'https://edupy-online.vercel.app';
+  return 'https://edupy.dpdns.org';
 }
 
 async function parseJsonBody(req) {

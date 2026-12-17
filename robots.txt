@@ -1,8 +1,11 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
+Disallow: /dashboard.html
 Disallow: /login.html
 Disallow: /register.html
 Disallow: /forgot-password.html
+Disallow: /reset-password.html
+Disallow: /api/
 
-Sitemap: https://edupy-online.vercel.app/sitemap.xml
+Sitemap: https://edupy.dpdns.org/sitemap.xml
