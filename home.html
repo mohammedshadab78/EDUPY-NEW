@@ -95,19 +95,6 @@
           <kbd>Ctrl+↵</kbd>
         </button>
 
-        <span role="separator" aria-orientation="vertical" class="toolbar-sep"></span>
-
-        <div class="btn-group runtime-group" role="group" aria-label="Python runtime mode">
-          <button type="button" class="btn-tool runtime-btn" id="runtimeEduPyBtn" aria-pressed="true" title="Fast instant JS-based Python subset">
-            <span>⚡ EduPy Fast</span>
-          </button>
-          <button type="button" class="btn-tool runtime-btn" id="runtimePyodideBtn" aria-pressed="false" title="Full CPython WebAssembly runtime (~12MB on first load)">
-            <span>🐍 CPython (Pyodide)</span>
-          </button>
-        </div>
-
-        <span role="separator" aria-orientation="vertical" class="toolbar-sep"></span>
-
         <div class="btn-group" role="group" aria-label="Editor file tools">
           <!-- Clear -->
           <button type="button" class="btn-tool" id="clearBtn" aria-label="Clear editor" title="Clear editor">
@@ -152,30 +139,16 @@
           </div>
           <span class="lang-badge" id="langBadge">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="10" height="10"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            EduPy Fast (JS)
+            Python / EduPy
           </span>
         </div>
 
         <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code editor"></textarea>
 
-        <div class="mobile-py-keys" id="mobilePyKeys" role="toolbar" aria-label="Quick Python symbols">
-          <button type="button" class="py-key-btn" data-insert="    " title="Indent 4 spaces">Tab</button>
-          <button type="button" class="py-key-btn" data-pair="()" title="Parentheses">()</button>
-          <button type="button" class="py-key-btn" data-pair='""' title="Double quotes">""</button>
-          <button type="button" class="py-key-btn" data-pair="''" title="Single quotes">''</button>
-          <button type="button" class="py-key-btn" data-insert=":" title="Colon">:</button>
-          <button type="button" class="py-key-btn" data-insert="=" title="Equals">=</button>
-          <button type="button" class="py-key-btn" data-insert="#" title="Comment">#</button>
-          <button type="button" class="py-key-btn" data-pair="[]" title="Brackets">[]</button>
-          <button type="button" class="py-key-btn" data-insert="_" title="Underscore">_</button>
-          <button type="button" class="py-key-btn" data-action="undo" aria-label="Undo edit" title="Undo">&#8617;</button>
-          <button type="button" class="py-key-btn" data-action="redo" aria-label="Redo edit" title="Redo">&#8618;</button>
-        </div>
-
         <div class="editor-footer">
           <span class="hint-text">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="11" height="11"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            <code>print()</code> · <code>input()</code> · <code>import turtle</code> · <code>math.sqrt()</code>
+            <code>print()</code> · <code>input()</code> · <code>math.sqrt()</code> · <code>try/except</code>
           </span>
           <span class="line-count" id="lineCount">Ln 1:1 · 0 lines</span>
         </div>
@@ -198,7 +171,7 @@
 
           <!-- Terminal header with tabs -->
           <div class="terminal-header">
-            <div class="terminal-tabs" role="tablist" focusgroup="tablist nomemory" aria-label="Output and visual panels">
+            <div class="terminal-tabs" role="tablist" focusgroup="tablist nomemory" aria-label="Output panels">
               <button type="button" role="tab" id="tab-output" class="term-tab active" data-tab="output" aria-selected="true" focusgroupstart title="Program Output">
                 <span class="term-dot" style="background:var(--c-output)"></span>
                 OUTPUT
@@ -211,14 +184,10 @@
                 <span class="term-dot" style="background:var(--c-ast)"></span>
                 AST
               </button>
-              <button type="button" role="tab" id="tab-turtle" class="term-tab" data-tab="turtle" aria-selected="false" title="Turtle Graphics Canvas">
-                <span class="term-dot" style="background:#38bdf8"></span>
-                TURTLE
-              </button>
             </div>
             <div class="terminal-header-right">
               <span class="term-timestamp" id="termTimestamp"></span>
-              <button type="button" class="icon-btn" id="clearTerminal" aria-label="Clear terminal and canvas" title="Clear terminal (×)">
+              <button type="button" class="icon-btn" id="clearTerminal" aria-label="Clear terminal" title="Clear terminal (×)">
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               </button>
             </div>
@@ -229,20 +198,6 @@
             <pre id="output" role="tabpanel" aria-labelledby="tab-output" tabindex="0" class="term-pane active"><span class="ph">Output will appear here after you run code…</span></pre>
             <pre id="errors" role="tabpanel" aria-labelledby="tab-errors" hidden class="term-pane"><span class="ph">No errors 🎉</span></pre>
             <pre id="ast" role="tabpanel" aria-labelledby="tab-ast" hidden class="term-pane"><span class="ph">Run code to see AST…</span></pre>
-            <div id="turtle" role="tabpanel" aria-labelledby="tab-turtle" hidden class="term-pane turtle-tabpanel">
-              <div class="turtle-pane-inner">
-                <div class="turtle-controls" role="toolbar" focusgroup="toolbar wrap" aria-label="Turtle canvas controls">
-                  <button type="button" class="turtle-ctrl-btn" id="turtleGridBtn" aria-pressed="true" title="Toggle coordinate grid">Grid</button>
-                  <button type="button" class="turtle-ctrl-btn" id="turtleInstantBtn" aria-pressed="false" title="Toggle instant vs animated drawing">Instant</button>
-                  <span role="separator" aria-orientation="vertical" class="toolbar-sep"></span>
-                  <button type="button" class="turtle-ctrl-btn" id="turtleClearBtn" title="Clear canvas">Clear</button>
-                  <button type="button" class="turtle-ctrl-btn" id="turtleDownloadBtn" title="Download PNG image">Save PNG</button>
-                </div>
-                <div class="turtle-stage-wrap">
-                  <canvas id="turtleCanvas" aria-label="Python Turtle drawing stage"></canvas>
-                </div>
-              </div>
-            </div>
           </div>
 
           <!-- Terminal status bar -->
@@ -251,8 +206,9 @@
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="10" height="10"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
               EduPy Terminal
             </span>
-            <span class="term-status-right" id="termRuntimeStatus">
-              EduPy Fast Engine
+            <span class="term-status-right">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="10" height="10"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              Python
             </span>
           </div>
         </div>
@@ -379,22 +335,6 @@ except ZeroDivisionError:
     print("Can't divide by 0")</code></pre>
         </div>
 
-        <div class="cheat-card" data-copy tabindex="0" role="button" aria-label="Copy Turtle Graphics snippet">
-          <div class="cheat-card-top">
-            <span class="cheat-emoji">🐢</span>
-            <h3>Turtle Graphics</h3>
-            <span class="copy-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
-          </div>
-          <pre><code>import turtle
-t = turtle.Turtle()
-t.color("#6C63FF", "#22D472")
-t.begin_fill()
-for _ in range(4):
-    t.forward(100)
-    t.left(90)
-t.end_fill()</code></pre>
-        </div>
-
       </div><!-- /.cheat-grid -->
     </section>
 
@@ -417,8 +357,6 @@ t.end_fill()</code></pre>
   <div class="toast" id="toast"></div>
 
   <script src="edupy-stdlib.js"></script>
-  <script src="edupy-turtle.js"></script>
-  <script src="edupy-pyodide.js"></script>
   <script src="main.js"></script>
 
   <script>

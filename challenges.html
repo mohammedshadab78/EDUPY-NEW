@@ -733,15 +733,6 @@
               ↺ Reset
             </button>
           </div>
-
-          <div class="toolbar-right" role="group" aria-label="Python execution engine">
-            <button type="button" class="btn-tool-dark runtime-toggle" id="chRuntimeEduPyBtn" aria-pressed="true">
-              ⚡ EduPy Fast
-            </button>
-            <button type="button" class="btn-tool-dark runtime-toggle" id="chRuntimePyodideBtn" aria-pressed="false">
-              🐍 CPython (Pyodide)
-            </button>
-          </div>
         </div>
 
         <textarea id="challengeCode" spellcheck="false" aria-label="Python solution code editor"></textarea>
@@ -776,8 +767,6 @@
   </dialog>
 
   <script src="edupy-stdlib.js"></script>
-  <script src="edupy-turtle.js"></script>
-  <script src="edupy-pyodide.js"></script>
   <script src="main.js"></script>
   <script src="edupy-challenges.js"></script>
 
@@ -790,7 +779,6 @@
       let activeChallenge = allChallenges[0];
       let solvedIds = [];
       let userXp = 0;
-      let selectedRuntime = "edupy";
       let isGrading = false;
 
       const chWrapQuery = window.matchMedia ? window.matchMedia("(max-width: 960px)") : null;
@@ -831,8 +819,6 @@
       const resetStarterBtn = document.getElementById("resetStarterBtn");
       const showHintBtn = document.getElementById("showHintBtn");
       const openPlaygroundBtn = document.getElementById("openPlaygroundBtn");
-      const chRuntimeEduPyBtn = document.getElementById("chRuntimeEduPyBtn");
-      const chRuntimePyodideBtn = document.getElementById("chRuntimePyodideBtn");
       const graderBannerEl = document.getElementById("graderBanner");
       const graderLiveStatusEl = document.getElementById("graderLiveStatus");
       const testResultsGridEl = document.getElementById("testResultsGrid");
@@ -987,27 +973,6 @@
         renderChallengeList();
       }
 
-      function setRuntime(mode) {
-        selectedRuntime = mode === "pyodide" ? "pyodide" : "edupy";
-        chRuntimeEduPyBtn.setAttribute("aria-pressed", String(selectedRuntime === "edupy"));
-        chRuntimePyodideBtn.setAttribute("aria-pressed", String(selectedRuntime === "pyodide"));
-        graderLiveStatusEl.textContent = selectedRuntime === "pyodide"
-          ? "Selected CPython Pyodide runtime"
-          : "Selected EduPy Fast runtime";
-      }
-
-      chRuntimeEduPyBtn.addEventListener("click", () => setRuntime("edupy"));
-      chRuntimePyodideBtn.addEventListener("click", () => setRuntime("pyodide"));
-
-      if (window.EduPyPyodide) {
-        window.EduPyPyodide.onStatusChange(({ status, detail }) => {
-          if (selectedRuntime === "pyodide" && status === "loading") {
-            graderBannerEl.className = "status-banner";
-            graderBannerEl.textContent = detail || "Loading CPython WebAssembly...";
-          }
-        });
-      }
-
       document.querySelectorAll("#levelFilterRow .filter-pill").forEach((btn) => {
         btn.addEventListener("click", () => {
           activeFilter = btn.dataset.level;
@@ -1128,9 +1093,7 @@
 
         try {
           const tests = getTests(activeChallenge);
-          const summary = await window.EduPyChallenges.runChallengeTests(userCode, tests, {
-            runtime: selectedRuntime
-          });
+          const summary = await window.EduPyChallenges.runChallengeTests(userCode, tests);
           renderResults(summary);
 
           if (summary.allPassed) {

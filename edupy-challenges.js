@@ -1,7 +1,7 @@
 // edupy-challenges.js
 // Shared Coding Challenges Catalog & Auto-Grader Engine.
 // Supports both expression return tests (mode: "expr") and stdin/stdout tests (mode: "stdout")
-// across EduPy Fast (JS) and CPython (Pyodide).
+// using the EduPy Python interpreter.
 
 (function (globalScope) {
   "use strict";
@@ -224,23 +224,13 @@
   }
 
   async function runChallengeTests(userCode, tests, opts = {}) {
-    const runtime = opts.runtime === "pyodide" ? "pyodide" : "edupy";
     const eduPyRuntime = opts.eduPyRuntime || globalScope.EduPyRuntime ||
       (typeof require === "function" ? require("./main.js") : null);
-    const pyodideRuntime = opts.pyodideRuntime || globalScope.EduPyPyodide;
 
-    let runnerFn;
-    if (runtime === "pyodide") {
-      if (!pyodideRuntime || typeof pyodideRuntime.runCode !== "function") {
-        throw new Error("CPython (Pyodide) runtime is not available.");
-      }
-      runnerFn = (src, runOpts) => pyodideRuntime.runCode(src, runOpts);
-    } else {
-      if (!eduPyRuntime || typeof eduPyRuntime.runCode !== "function") {
-        throw new Error("EduPy runtime engine is not loaded.");
-      }
-      runnerFn = async (src, runOpts) => eduPyRuntime.runCode(src, runOpts);
+    if (!eduPyRuntime || typeof eduPyRuntime.runCode !== "function") {
+      throw new Error("EduPy runtime engine is not loaded.");
     }
+    const runnerFn = async (src, runOpts) => eduPyRuntime.runCode(src, runOpts);
 
     const list = Array.isArray(tests) ? tests : [];
     const results = [];

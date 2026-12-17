@@ -3162,42 +3162,6 @@ print(f"Age is {age} and pi is {3.14159:.2f}")
     else if (mobileWrapQuery.addListener) mobileWrapQuery.addListener(syncWrapping);
   }
 
-  // ── Mobile quick Python symbols bar ────────────────────────────────────
-  const mobilePyKeys = document.getElementById("mobilePyKeys");
-  if (mobilePyKeys) {
-    const keepFocus = (e) => {
-      if (e.target.closest(".py-key-btn")) e.preventDefault();
-    };
-    mobilePyKeys.addEventListener("mousedown", keepFocus);
-    mobilePyKeys.addEventListener("pointerdown", keepFocus);
-    mobilePyKeys.addEventListener("click", (e) => {
-      const btn = e.target.closest(".py-key-btn");
-      if (!btn) return;
-      const doc = editor.getDoc();
-      const action = btn.dataset.action;
-      if (action === "undo") {
-        editor.undo();
-      } else if (action === "redo") {
-        editor.redo();
-      } else if (btn.dataset.pair) {
-        const pair = btn.dataset.pair;
-        const openCh = pair[0];
-        const closeCh = pair[1] || "";
-        const sel = doc.getSelection();
-        if (sel) {
-          doc.replaceSelection(openCh + sel + closeCh, "around");
-        } else {
-          const cur = doc.getCursor();
-          doc.replaceSelection(openCh + closeCh);
-          doc.setCursor({ line: cur.line, ch: cur.ch + openCh.length });
-        }
-      } else if (typeof btn.dataset.insert === "string") {
-        doc.replaceSelection(btn.dataset.insert);
-      }
-      editor.focus();
-    });
-  }
-
   // ── Load initial state ─────────────────────────────────────────────────
   const urlParams = new URLSearchParams(location.search);
   const sharedCode = urlParams.get("code");
@@ -3341,86 +3305,19 @@ print(f"Age is {age} and pi is {3.14159:.2f}")
     }, 40);
   }
 
-  // ── Terminal & Turtle Canvas & Runtime Switcher ─────────────────────────
+  // ── Terminal ────────────────────────────────────────────────────────────
   const outputEl = document.getElementById("output");
   const errorsEl = document.getElementById("errors");
   const astEl    = document.getElementById("ast");
-  const turtleCanvasEl = document.getElementById("turtleCanvas");
   const termTabsList = document.querySelector('.terminal-tabs[role="tablist"]');
   const termTabs = Array.from(document.querySelectorAll('.term-tab[role="tab"]'));
   const termPanels = Array.from(document.querySelectorAll('.term-pane[role="tabpanel"]'));
   const toolbarLiveStatus = document.getElementById("toolbarLiveStatus");
-  const runtimeEduPyBtn = document.getElementById("runtimeEduPyBtn");
-  const runtimePyodideBtn = document.getElementById("runtimePyodideBtn");
-  const langBadgeEl = document.getElementById("langBadge");
-  const termRuntimeStatusEl = document.getElementById("termRuntimeStatus");
-  const turtleGridBtn = document.getElementById("turtleGridBtn");
-  const turtleInstantBtn = document.getElementById("turtleInstantBtn");
-  const turtleClearBtn = document.getElementById("turtleClearBtn");
-  const turtleDownloadBtn = document.getElementById("turtleDownloadBtn");
   let activeTermTab = "output";
-
-  const RUNTIME_STORAGE_KEY = "edupy_runtime_mode";
-  let runtimeMode = "edupy";
-  try {
-    const savedMode = localStorage.getItem(RUNTIME_STORAGE_KEY);
-    if (savedMode === "pyodide" || savedMode === "edupy") runtimeMode = savedMode;
-  } catch (_) {}
-
-  const turtleRenderer = (turtleCanvasEl && window.EduPyTurtle)
-    ? window.EduPyTurtle.createTurtleCanvasRenderer(turtleCanvasEl, { showGrid: true, instantDraw: false })
-    : null;
 
   function announceStatus(msg) {
     if (toolbarLiveStatus) toolbarLiveStatus.textContent = msg;
   }
-
-  function applyRuntimeUi(statusDetail = "") {
-    const isPyodide = runtimeMode === "pyodide";
-    if (runtimeEduPyBtn) runtimeEduPyBtn.setAttribute("aria-pressed", String(!isPyodide));
-    if (runtimePyodideBtn) runtimePyodideBtn.setAttribute("aria-pressed", String(isPyodide));
-
-    if (langBadgeEl) {
-      langBadgeEl.textContent = isPyodide
-        ? (statusDetail || (window.EduPyPyodide && window.EduPyPyodide.isLoaded() ? "CPython 0.27.8 (WASM)" : "CPython (Click Run to load)"))
-        : "EduPy Fast (JS)";
-      langBadgeEl.classList.toggle("pyodide-mode", isPyodide);
-    }
-    if (termRuntimeStatusEl) {
-      termRuntimeStatusEl.textContent = isPyodide ? "CPython 3.12 (Pyodide)" : "EduPy Fast Engine";
-    }
-  }
-
-  async function selectRuntimeMode(nextMode) {
-    if (nextMode !== "edupy" && nextMode !== "pyodide") return;
-    runtimeMode = nextMode;
-    try { localStorage.setItem(RUNTIME_STORAGE_KEY, runtimeMode); } catch (_) {}
-    applyRuntimeUi();
-    announceStatus(runtimeMode === "pyodide" ? "Switched to CPython Pyodide WebAssembly mode" : "Switched to EduPy Fast JS mode");
-
-    if (runtimeMode === "pyodide" && window.EduPyPyodide && !window.EduPyPyodide.isLoaded()) {
-      try {
-        await window.EduPyPyodide.ensurePyodide();
-      } catch (err) {
-        showToast("Could not load CPython Pyodide: " + (err.message || "Network error"), "error");
-      }
-    }
-  }
-
-  if (window.EduPyPyodide) {
-    window.EduPyPyodide.onStatusChange(({ status, detail }) => {
-      if (runtimeMode === "pyodide") {
-        applyRuntimeUi(status === "loading" ? detail : status === "error" ? "Load Error" : "");
-      }
-      if (status === "loading" || status === "ready") {
-        announceStatus(detail);
-      }
-    });
-  }
-
-  if (runtimeEduPyBtn) runtimeEduPyBtn.addEventListener("click", () => selectRuntimeMode("edupy"));
-  if (runtimePyodideBtn) runtimePyodideBtn.addEventListener("click", () => selectRuntimeMode("pyodide"));
-  applyRuntimeUi();
 
   function switchTermTab(tabName, moveFocus = false) {
     activeTermTab = tabName;
@@ -3439,7 +3336,7 @@ print(f"Age is {age} and pi is {3.14159:.2f}")
       panel.classList.toggle("active", match);
       if (match) {
         panel.removeAttribute("hidden");
-        if (panel.id !== "turtle") panel.tabIndex = 0;
+        panel.tabIndex = 0;
       } else {
         panel.setAttribute("hidden", "");
         panel.removeAttribute("tabindex");
@@ -3448,9 +3345,6 @@ print(f"Age is {age} and pi is {3.14159:.2f}")
     if (activeBtn) {
       activeBtn.scrollIntoView({ block: "nearest", inline: "nearest" });
       if (moveFocus) activeBtn.focus();
-    }
-    if (tabName === "turtle" && turtleRenderer) {
-      turtleRenderer.render();
     }
   }
 
@@ -3495,54 +3389,19 @@ print(f"Age is {age} and pi is {3.14159:.2f}")
 
   termTabs.forEach((b) => b.addEventListener("click", () => switchTermTab(b.dataset.tab)));
 
-  if (turtleGridBtn && turtleRenderer) {
-    turtleGridBtn.addEventListener("click", () => {
-      const next = turtleGridBtn.getAttribute("aria-pressed") !== "true";
-      turtleGridBtn.setAttribute("aria-pressed", String(next));
-      turtleRenderer.setGrid(next);
-      announceStatus(next ? "Coordinate grid shown" : "Coordinate grid hidden");
-    });
-  }
-
-  if (turtleInstantBtn && turtleRenderer) {
-    turtleInstantBtn.addEventListener("click", () => {
-      const next = turtleInstantBtn.getAttribute("aria-pressed") !== "true";
-      turtleInstantBtn.setAttribute("aria-pressed", String(next));
-      turtleRenderer.setInstant(next);
-      announceStatus(next ? "Instant turtle draw enabled" : "Animated turtle draw enabled");
-    });
-  }
-
-  if (turtleClearBtn && turtleRenderer) {
-    turtleClearBtn.addEventListener("click", () => {
-      turtleRenderer.clear();
-      announceStatus("Turtle canvas cleared");
-    });
-  }
-
-  if (turtleDownloadBtn && turtleRenderer) {
-    turtleDownloadBtn.addEventListener("click", () => {
-      if (turtleRenderer.exportPng("edupy-turtle.png")) {
-        showToast("Turtle drawing saved as PNG!");
-        announceStatus("Turtle drawing downloaded as PNG");
-      }
-    });
-  }
-
   document.getElementById("clearTerminal").addEventListener("click", () => {
     outputEl.innerHTML = '<span class="ph">Output will appear here…</span>';
     errorsEl.innerHTML = '<span class="ph">No errors 🎉</span>';
     astEl.innerHTML    = '<span class="ph">Run code to see AST…</span>';
-    if (turtleRenderer) turtleRenderer.clear();
     updateProblemsBadge(false);
     const ts = document.getElementById("termTimestamp");
     if (ts) ts.textContent = "";
-    announceStatus("Terminal and canvas cleared");
+    announceStatus("Terminal cleared");
   });
 
   // ── Run code ────────────────────────────────────────────────────────────
   let isRunning = false;
-  async function runCurrentCode() {
+  function runCurrentCode() {
     if (isRunning) return;
     isRunning = true;
     const runBtnEl = document.getElementById("runBtn");
@@ -3554,30 +3413,15 @@ print(f"Age is {age} and pi is {3.14159:.2f}")
     saveAllToStorage();
 
     const t0 = Date.now();
-    const turtleEngine = window.EduPyTurtle ? window.EduPyTurtle.createTurtleEngine() : null;
 
     try {
-      let outputLines = [];
-      let ms = 0;
-
-      if (runtimeMode === "pyodide") {
-        if (!window.EduPyPyodide) throw new Error("Pyodide runner script is not loaded.");
-        outputEl.innerHTML = '<span class="ph">Running in CPython (Pyodide)…</span>';
-        astEl.innerHTML = '<span class="ph">AST preview is available in EduPy Fast mode.</span>';
-        const res = await window.EduPyPyodide.runCode(code, { turtleEngine });
-        outputLines = res.outputLines || [];
-        ms = res.ms || (Date.now() - t0);
-      } else {
-        const res = runEduPyCode(code, { turtleEngine });
-        outputLines = res.outputLines || [];
-        ms = res.ms || (Date.now() - t0);
-        astEl.textContent = JSON.stringify(res.ast, null, 2);
-      }
+      const res = runEduPyCode(code);
+      const outputLines = res.outputLines || [];
+      const ms = res.ms || (Date.now() - t0);
+      astEl.textContent = JSON.stringify(res.ast, null, 2);
 
       if (outputLines.length === 0) {
-        outputEl.innerHTML = turtleEngine && turtleEngine.hasDrawActivity
-          ? '<span class="ph">Turtle drawing completed — see the TURTLE tab!</span>'
-          : '<span class="ph">Code ran successfully (no output)</span>';
+        outputEl.innerHTML = '<span class="ph">Code ran successfully (no output)</span>';
       } else {
         outputEl.textContent = outputLines.join("\n");
       }
@@ -3585,24 +3429,14 @@ print(f"Age is {age} and pi is {3.14159:.2f}")
       errorsEl.innerHTML = '<span class="ph">No errors 🎉</span>';
       setTimestamp(ms, false);
       updateProblemsBadge(false);
-
-      if (turtleRenderer && turtleEngine && turtleEngine.hasDrawActivity) {
-        turtleRenderer.render(turtleEngine);
-        switchTermTab("turtle");
-        announceStatus("Code finished and rendered to Turtle canvas");
-      } else {
-        if (turtleRenderer) turtleRenderer.clear();
-        switchTermTab("output");
-        announceStatus("Code executed successfully");
-      }
+      switchTermTab("output");
+      announceStatus("Code executed successfully");
     } catch (err) {
       const ms = err.ms || (Date.now() - t0);
       const msg = String(err.formatted || err.message || err);
       renderErrorMessage(msg);
       outputEl.innerHTML = '<span class="ph">Execution stopped due to error</span>';
-      if (runtimeMode === "edupy") {
-        astEl.innerHTML = '<span class="ph">Run code to see AST…</span>';
-      }
+      astEl.innerHTML = '<span class="ph">Run code to see AST…</span>';
       setTimestamp(ms, true);
       updateProblemsBadge(true);
       switchTermTab("errors");
