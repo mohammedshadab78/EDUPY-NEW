@@ -1056,6 +1056,7 @@
       <div class="admin-grid">
         <section class="panel">
           <h2 class="panel-title">⚡ Add Coding Challenge</h2>
+          <div id="ch-status-alert" role="alert" style="display:none;margin-bottom:1rem;padding:0.85rem 1rem;border-radius:12px;border:1px solid rgba(255,107,107,0.35);background:rgba(255,107,107,0.08);color:var(--coral-dk);font-size:0.84rem;font-weight:600;line-height:1.45;"></div>
           <form id="challengeForm">
             <div class="form-group">
               <label class="form-label" for="chId">Challenge ID (unique slug)</label>
@@ -1275,6 +1276,7 @@
     <div class="modal-window">
       <button class="modal-close-btn" onclick="closeModal('edit-ch-modal')">&times;</button>
       <h3 class="panel-title">✏️ Edit Coding Challenge</h3>
+      <div id="edit-ch-status-alert" role="alert" style="display:none;margin-bottom:1rem;padding:0.85rem 1rem;border-radius:12px;border:1px solid rgba(255,107,107,0.35);background:rgba(255,107,107,0.08);color:var(--coral-dk);font-size:0.84rem;font-weight:600;line-height:1.45;"></div>
       <form id="editChallengeForm">
         <input type="hidden" id="editChDocId">
         <div class="options-group">
@@ -1555,7 +1557,10 @@
           if (typeof loadChallenges === 'function') loadChallenges();
           if (typeof loadAnalytics === 'function') loadAnalytics();
         } catch (err) {
-          showAdminToast("❌ Seeding failed: " + err.message);
+          const msg = typeof formatChallengeFirestoreError === 'function'
+            ? formatChallengeFirestoreError(err)
+            : (err && err.message ? err.message : String(err));
+          showAdminToast("❌ Seeding failed: " + msg);
         }
       }
     }
@@ -2021,6 +2026,27 @@
     }
 
     // ── TAB: CODING CHALLENGES CRUD ──
+    function setChallengeAlert(alertId, msg) {
+      const box = document.getElementById(alertId);
+      if (!box) return;
+      if (msg) {
+        box.textContent = msg;
+        box.style.display = 'block';
+      } else {
+        box.textContent = '';
+        box.style.display = 'none';
+      }
+    }
+
+    function formatChallengeFirestoreError(err) {
+      const code = err && err.code ? String(err.code) : '';
+      const message = err && err.message ? String(err.message) : String(err || 'Unknown error');
+      if (code === 'permission-denied' || /permission/i.test(message)) {
+        return "Missing or insufficient permissions for 'challenges'. Publish your updated firestore.rules (including match /challenges/{challengeId}) in Firebase Console -> Firestore Database -> Rules, or run firebase deploy --only firestore:rules.";
+      }
+      return message;
+    }
+
     function parseChallengeTestsInput(rawJson) {
       let parsed;
       try {
@@ -2031,14 +2057,42 @@
       if (!Array.isArray(parsed) || parsed.length === 0) {
         throw new Error("Provide at least 1 test case inside the JSON array.");
       }
-      return parsed.map((t, idx) => ({
-        name: String(t.name || `Test #${idx + 1}`),
-        mode: t.mode === "stdout" ? "stdout" : "expr",
-        call: t.call !== undefined ? String(t.call) : "",
-        inputs: Array.isArray(t.inputs) ? t.inputs.map(String) : [],
-        expected: String(t.expected ?? ""),
-        hidden: Boolean(t.hidden)
-      }));
+      return parsed.map((t, idx) => {
+        if (!t || typeof t !== 'object' || Array.isArray(t)) {
+          throw new Error(`Test case #${idx + 1} must be a JSON object.`);
+        }
+        const mode = t.mode === "stdout" ? "stdout" : "expr";
+        const call = t.call !== undefined ? String(t.call) : "";
+        if (mode === "expr" && !call.trim()) {
+          throw new Error(`Test case #${idx + 1} needs a non-empty "call" expression.`);
+        }
+        return {
+          name: String(t.name || `Test #${idx + 1}`),
+          mode,
+          call,
+          inputs: Array.isArray(t.inputs) ? t.inputs.map(String) : [],
+          expected: String(t.expected ?? ""),
+          hidden: Boolean(t.hidden)
+        };
+      });
+    }
+
+    function collectChallengePayload(prefix) {
+      const levelId = document.getElementById(`${prefix}LevelId`).value;
+      const order = Number(document.getElementById(`${prefix}Order`).value) || 1;
+      const title = document.getElementById(`${prefix}Title`).value.trim();
+      const difficulty = document.getElementById(`${prefix}Difficulty`).value;
+      const xpReward = Number(document.getElementById(`${prefix}Xp`).value) || 30;
+      const description = document.getElementById(`${prefix}Description`).value.trim();
+      const starterCode = document.getElementById(`${prefix}StarterCode`).value;
+      const hint = document.getElementById(`${prefix}Hint`).value.trim();
+
+      if (!title || !description || !starterCode.trim()) {
+        throw new Error("Please fill in Challenge Title, Problem Statement, and Starter Code.");
+      }
+
+      const tests = parseChallengeTestsInput(document.getElementById(`${prefix}TestsJson`).value);
+      return { levelId, order, title, difficulty, xpReward, description, starterCode, hint, tests };
     }
 
     async function loadChallenges() {
@@ -2048,7 +2102,9 @@
       tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;">⏳ Loading challenges...</td></tr>`;
 
       try {
+        if (!window.db) throw new Error("Database connection is not ready.");
         const snap = await window.db.collection('challenges').get();
+        setChallengeAlert('ch-status-alert', '');
         challengesCache = [];
         snap.forEach(doc => {
           const ch = doc.data();
@@ -2107,7 +2163,16 @@
         });
       } catch (err) {
         console.error("Error loading challenges:", err);
-        tbody.innerHTML = `<tr><td colspan="3" style="color:var(--coral-dk);text-align:center;">Failed to load challenges.</td></tr>`;
+        const friendlyErr = formatChallengeFirestoreError(err);
+        tbody.innerHTML = '';
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 3;
+        td.style.cssText = 'color:var(--coral-dk);text-align:center;';
+        td.textContent = `Failed to load challenges: ${friendlyErr}`;
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        setChallengeAlert('ch-status-alert', friendlyErr);
       }
     }
 
@@ -2115,41 +2180,42 @@
     if (challengeForm) {
       challengeForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        setChallengeAlert('ch-status-alert', '');
         const chSubBtn = document.getElementById('chSubBtn');
         const rawId = document.getElementById('chId').value.trim();
         const id = rawId.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
         if (!id) {
-          showAdminToast("❌ Please enter a valid Challenge ID (letters/numbers).");
+          const msg = "Please enter a valid Challenge ID (letters/numbers).";
+          setChallengeAlert('ch-status-alert', msg);
+          showAdminToast("❌ " + msg);
           return;
         }
-        const levelId = document.getElementById('chLevelId').value;
-        const order = Number(document.getElementById('chOrder').value) || 1;
-        const title = document.getElementById('chTitle').value.trim();
-        const difficulty = document.getElementById('chDifficulty').value;
-        const xpReward = Number(document.getElementById('chXp').value) || 30;
-        const description = document.getElementById('chDescription').value.trim();
-        const starterCode = document.getElementById('chStarterCode').value;
-        const hint = document.getElementById('chHint').value.trim();
 
-        let tests;
+        let payload;
         try {
-          tests = parseChallengeTestsInput(document.getElementById('chTestsJson').value);
-        } catch (parseErr) {
-          showAdminToast("❌ " + parseErr.message);
+          payload = collectChallengePayload('ch');
+        } catch (valErr) {
+          setChallengeAlert('ch-status-alert', valErr.message);
+          showAdminToast("❌ " + valErr.message);
           return;
         }
 
         chSubBtn.disabled = true;
         try {
+          await window.firebaseReady;
+          if (!window.db) throw new Error("Database connection is not ready.");
           await window.db.collection('challenges').doc(id).set({
-            id, levelId, order, title, difficulty, xpReward, description, starterCode, hint, tests,
+            id,
+            ...payload,
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
           showAdminToast("✅ Coding challenge saved!");
           challengeForm.reset();
           loadChallenges();
         } catch (err) {
-          showAdminToast("❌ Failed to save challenge: " + err.message);
+          const friendlyErr = formatChallengeFirestoreError(err);
+          setChallengeAlert('ch-status-alert', friendlyErr);
+          showAdminToast("❌ Failed to save challenge: " + friendlyErr);
         } finally {
           chSubBtn.disabled = false;
         }
@@ -2159,6 +2225,7 @@
     function openEditChallengeModal(docId) {
       const ch = challengesCache.find(c => c.docId === docId);
       if (!ch) return;
+      setChallengeAlert('edit-ch-status-alert', '');
       document.getElementById('editChDocId').value = ch.docId;
       document.getElementById('editChLevelId').value = ch.levelId || 'L1';
       document.getElementById('editChOrder').value = ch.order || 1;
@@ -2177,36 +2244,34 @@
     if (editChallengeForm) {
       editChallengeForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        setChallengeAlert('edit-ch-status-alert', '');
         const docId = document.getElementById('editChDocId').value;
-        const levelId = document.getElementById('editChLevelId').value;
-        const order = Number(document.getElementById('editChOrder').value) || 1;
-        const title = document.getElementById('editChTitle').value.trim();
-        const difficulty = document.getElementById('editChDifficulty').value;
-        const xpReward = Number(document.getElementById('editChXp').value) || 30;
-        const description = document.getElementById('editChDescription').value.trim();
-        const starterCode = document.getElementById('editChStarterCode').value;
-        const hint = document.getElementById('editChHint').value.trim();
 
-        let tests;
+        let payload;
         try {
-          tests = parseChallengeTestsInput(document.getElementById('editChTestsJson').value);
-        } catch (parseErr) {
-          showAdminToast("❌ " + parseErr.message);
+          payload = collectChallengePayload('editCh');
+        } catch (valErr) {
+          setChallengeAlert('edit-ch-status-alert', valErr.message);
+          showAdminToast("❌ " + valErr.message);
           return;
         }
 
         const btn = document.getElementById('editChSubBtn');
         btn.disabled = true;
         try {
+          await window.firebaseReady;
+          if (!window.db) throw new Error("Database connection is not ready.");
           await window.db.collection('challenges').doc(docId).update({
-            levelId, order, title, difficulty, xpReward, description, starterCode, hint, tests,
+            ...payload,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           });
           showAdminToast("✅ Coding challenge updated!");
           closeModal('edit-ch-modal');
           loadChallenges();
         } catch (err) {
-          showAdminToast("❌ Failed to update challenge: " + err.message);
+          const friendlyErr = formatChallengeFirestoreError(err);
+          setChallengeAlert('edit-ch-status-alert', friendlyErr);
+          showAdminToast("❌ Failed to update challenge: " + friendlyErr);
         } finally {
           btn.disabled = false;
         }
@@ -2216,11 +2281,15 @@
     async function deleteChallenge(docId) {
       if (!confirm("Are you sure you want to delete this coding challenge?")) return;
       try {
+        await window.firebaseReady;
+        if (!window.db) throw new Error("Database connection is not ready.");
         await window.db.collection('challenges').doc(docId).delete();
         showAdminToast("✅ Challenge removed!");
         loadChallenges();
       } catch (err) {
-        showAdminToast("❌ Deletion failed: " + err.message);
+        const friendlyErr = formatChallengeFirestoreError(err);
+        setChallengeAlert('ch-status-alert', friendlyErr);
+        showAdminToast("❌ Deletion failed: " + friendlyErr);
       }
     }
 

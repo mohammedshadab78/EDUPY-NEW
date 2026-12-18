@@ -1932,6 +1932,7 @@ async function seedProjectData(force = false) {
     }
   } catch (err) {
     console.error("Database seeding failed:", err);
+    if (force) throw err;
   }
 }
 
