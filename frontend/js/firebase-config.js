@@ -174,95 +174,13 @@ function updateNavbars(user, userData) {
     const name = userData.name || user.displayName || user.email.split('@')[0];
     const isAdmin = userData.role === 'admin';
 
-    // Update Desktop Navbars
+    // Clean desktop navbars when signed in (no navbar greeting/profile pill)
     desktopNavs.forEach(nav => {
-      // Avoid duplicate injections
-      if (nav.querySelector('.nav-user-info')) return;
+      nav.querySelectorAll('.nav-user-info').forEach(el => el.remove());
 
       // Remove any static login/register links if they exist
       const loginLinks = nav.querySelectorAll('a[href*="login.html"], a[href*="register.html"]');
       loginLinks.forEach(lnk => lnk.remove());
-
-      // Create a nice premium container for auth status
-      const authContainer = document.createElement('div');
-      authContainer.className = 'nav-user-info';
-      authContainer.style.cssText = 'display: flex; align-items: center; gap: 0.5rem; flex-wrap: nowrap;';
-
-      // Create Dropdown Container
-      const dropdownWrap = document.createElement('div');
-      dropdownWrap.className = 'user-profile-dropdown';
-
-      // Trigger Button
-      const triggerBtn = document.createElement('button');
-      triggerBtn.type = 'button';
-      triggerBtn.className = 'profile-trigger-btn';
-      triggerBtn.setAttribute('aria-expanded', 'false');
-      const greetWrap = document.createElement('span');
-      greetWrap.className = 'profile-greet-text';
-      greetWrap.appendChild(document.createTextNode('👋 Hi, '));
-      const strongName = document.createElement('strong');
-      strongName.textContent = name;
-      greetWrap.appendChild(strongName);
-      const chevron = document.createElement('span');
-      chevron.className = 'chevron-icon';
-      chevron.setAttribute('aria-hidden', 'true');
-      chevron.textContent = '▼';
-      triggerBtn.append(greetWrap, chevron);
-      dropdownWrap.appendChild(triggerBtn);
-
-      // Menu
-      const menu = document.createElement('div');
-      menu.className = 'profile-dropdown-menu';
-
-      // Dashboard Item
-      const dashItem = document.createElement('a');
-      dashItem.href = '/dashboard.html';
-      dashItem.className = 'profile-dropdown-item';
-      dashItem.innerHTML = '📊 Dashboard';
-      menu.appendChild(dashItem);
-
-      // Admin Item
-      if (isAdmin) {
-        const adminItem = document.createElement('a');
-        adminItem.href = '/admin.html';
-        adminItem.className = 'profile-dropdown-item admin-item';
-        adminItem.innerHTML = '🔑 Admin Panel';
-        menu.appendChild(adminItem);
-      }
-
-      // Divider
-      const divider = document.createElement('div');
-      divider.className = 'profile-dropdown-divider';
-      menu.appendChild(divider);
-
-      // Logout Item
-      const logoutItem = document.createElement('button');
-      logoutItem.className = 'profile-dropdown-item logout-item';
-      logoutItem.innerHTML = '🚪 Logout';
-      logoutItem.addEventListener('click', () => {
-        window.auth.signOut().then(() => {
-          window.location.href = '/index.html';
-        });
-      });
-      menu.appendChild(logoutItem);
-
-      dropdownWrap.appendChild(menu);
-      authContainer.appendChild(dropdownWrap);
-
-      // Toggle dropdown on click
-      triggerBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isOpen = dropdownWrap.classList.toggle('open');
-        triggerBtn.setAttribute('aria-expanded', String(isOpen));
-      });
-
-      // Close dropdown when clicking outside
-      document.addEventListener('click', () => {
-        dropdownWrap.classList.remove('open');
-        triggerBtn.setAttribute('aria-expanded', 'false');
-      });
-
-      nav.appendChild(authContainer);
     });
 
     // Update Mobile Drawer (specifically on home.html)

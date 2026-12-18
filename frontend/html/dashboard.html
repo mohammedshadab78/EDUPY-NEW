@@ -224,12 +224,14 @@
       background: rgba(255, 255, 255, 0.9);
       color: var(--text);
       border: 1px solid rgba(108, 99, 255, 0.2);
+      font-family: inherit;
       font-size: 0.82rem;
       font-weight: 700;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 0.38rem;
+      cursor: pointer;
       transition: border-color 0.15s, transform 0.15s, background-color 0.15s;
     }
 
@@ -1277,6 +1279,8 @@
           <a href="/notes.html" class="btn-quick-chip">📖 Notes</a>
           <a href="/puzzles.html" class="btn-quick-chip">🧩 Puzzles</a>
           <a href="/certificate.html" class="btn-quick-chip">🎓 Certificate</a>
+          <a href="/admin.html" class="btn-quick-chip" id="adminPanelChip" style="display:none; color: var(--gold-dk); border-color: rgba(245, 166, 35, 0.35);">🔑 Admin Panel</a>
+          <button type="button" class="btn-quick-chip" id="logoutDashboardBtn" style="color: var(--coral-dk); border-color: rgba(255, 107, 107, 0.28);">🚪 Logout</button>
         </div>
       </div>
 
@@ -1637,6 +1641,10 @@
       const rolePill = document.getElementById('rolePill');
       const isAdmin = data.role === 'admin';
       rolePill.textContent = isAdmin ? '🔑 Admin' : '🎓 Student';
+      const adminChip = document.getElementById('adminPanelChip');
+      if (adminChip) {
+        adminChip.style.display = isAdmin ? 'inline-flex' : 'none';
+      }
 
       const verifiedPill = document.getElementById('verifiedPill');
       const isVerified = Boolean(user.emailVerified || data.emailVerified);
@@ -2281,6 +2289,16 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      const logoutBtn = document.getElementById('logoutDashboardBtn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', async () => {
+          await window.firebaseReady;
+          if (window.auth) {
+            await window.auth.signOut();
+          }
+          window.location.href = '/index.html';
+        });
+      }
       loadDashboardData();
     });
   </script>
