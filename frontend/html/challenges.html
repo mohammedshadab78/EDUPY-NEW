@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>EduPy – Auto-Graded Python Coding Challenges</title>
-  <link rel="icon" href="logo.png">
+  <link rel="icon" href="/frontend/assets/logo.png">
   <meta name="description" content="Solve auto-graded Python coding challenges in the browser with visible & hidden unit tests and XP rewards on EduPy." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://edupy.dpdns.org/challenges.html" />
@@ -32,7 +32,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js"></script>
+  <script src="/frontend/js/firebase-config.js"></script>
 
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -669,7 +669,7 @@
 <body>
 
   <header class="nav" id="nav">
-    <a href="index.html" class="nav-brand">
+    <a href="/index.html" class="nav-brand">
       <div class="nav-logo">Py</div>
       <span class="nav-title">EduPy</span>
     </a>
@@ -779,9 +779,9 @@
     </form>
   </dialog>
 
-  <script src="edupy-stdlib.js"></script>
-  <script src="main.js"></script>
-  <script src="edupy-challenges.js"></script>
+  <script src="/frontend/js/edupy-stdlib.js"></script>
+  <script src="/frontend/js/main.js"></script>
+  <script src="/frontend/js/edupy-challenges.js"></script>
 
   <script>
     (function () {
@@ -1011,7 +1011,7 @@
 
       openPlaygroundBtn.addEventListener("click", () => {
         sessionStorage.setItem("edupy_run_code", editor.getValue());
-        window.location.href = "home.html";
+        window.location.href = "/home.html";
       });
 
       function renderResults(summary) {

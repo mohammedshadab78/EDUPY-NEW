@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "description": "EduPy - Visual Python Learning Platform & Interactive IDE",
+  "scripts": {
+    "build": "node scripts/build-static.js",
+    "dev": "node scripts/dev-server.js"
+  },
   "dependencies": {
     "firebase-admin": "^13.0.0",
     "nodemailer": "^10.6.7"

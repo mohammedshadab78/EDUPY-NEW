@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>EduPy – Python Notes</title>
-  <link rel="icon" href="logo.png">
+  <link rel="icon" href="/frontend/assets/logo.png">
   <meta name="description" content="Read concise, bilingual Python notes covering basics, loops, functions, OOP, data structures, and interview preparation on EduPy." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://edupy.dpdns.org/notes.html" />
@@ -725,13 +725,13 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js"></script>
+  <script src="/frontend/js/firebase-config.js"></script>
 </head>
 <body>
 
 <!-- NAVBAR -->
 <header class="nav" id="nav">
-  <a href="index.html" class="nav-brand">
+  <a href="/index.html" class="nav-brand">
     <div class="nav-logo">Py</div>
     <span class="nav-title">EduPy</span>
   </a>
@@ -809,11 +809,11 @@
 <footer>
   <span>Made with 💜 by Mohammed Shadab · EduPy Project</span>
   <div class="fl">
-    <a href="home.html">Editor</a>
-    <a href="notes.html">Notes</a>
-    <a href="assessments.html">Assessments</a>
-    <a href="projects.html">Projects</a>
-    <a href="index.html">Home</a>
+    <a href="/home.html">Editor</a>
+    <a href="/notes.html">Notes</a>
+    <a href="/assessments.html">Assessments</a>
+    <a href="/projects.html">Projects</a>
+    <a href="/index.html">Home</a>
   </div>
 </footer>
 
@@ -1874,7 +1874,7 @@ document.getElementById("notesFeed").addEventListener("click", e => {
     const pre = e.target.parentNode.querySelector("pre");
     const code = pre?.innerText || "";
     sessionStorage.setItem('edupy_run_code', code);
-    window.location.href = 'home.html';
+    window.location.href = '/home.html';
     return;
   }
   // Copy btn

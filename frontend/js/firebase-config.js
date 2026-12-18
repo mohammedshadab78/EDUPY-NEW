@@ -30,11 +30,18 @@ const PUBLIC_PAGES = [
   '/reset-password.html'
 ];
 
+// Determine normalized current page filename (supports '/', '/notes', '/notes.html', and '/frontend/html/notes.html')
+function getPageFileName(pathname = window.location.pathname) {
+  const seg = String(pathname || '/').split('/').pop() || 'index.html';
+  if (!seg) return 'index.html';
+  return seg.includes('.') ? seg : `${seg}.html`;
+}
+
 // Determine if the current page is public
 function isCurrentPagePublic() {
-  const path = window.location.pathname;
-  const isCertificateView = (path.endsWith('/certificate.html') || path.endsWith('/certificate')) && new URLSearchParams(window.location.search).has('certId');
-  return isCertificateView || PUBLIC_PAGES.some(p => path === p || path.endsWith(p));
+  const pageFile = getPageFileName();
+  const isCertificateView = pageFile === 'certificate.html' && new URLSearchParams(window.location.search).has('certId');
+  return isCertificateView || PUBLIC_PAGES.some(p => ('/' + pageFile) === p);
 }
 
 // 1. Fetch config and initialize Firebase
@@ -109,7 +116,7 @@ function setupAuthStateListener() {
         if (userData.banned === true) {
           alert("Your account has been suspended by an Administrator.");
           window.auth.signOut().then(() => {
-            window.location.href = 'login.html';
+            window.location.href = '/login.html';
           });
           return;
         }
@@ -132,9 +139,9 @@ function setupAuthStateListener() {
         }
 
         // Redirect logged-in users away from auth pages
-        const path = window.location.pathname;
-        if (path.endsWith('login.html') || path.endsWith('register.html')) {
-          window.location.href = 'dashboard.html';
+        const pageFile = getPageFileName();
+        if (pageFile === 'login.html' || pageFile === 'register.html') {
+          window.location.href = '/dashboard.html';
         }
       } catch (e) {
         console.error("Error fetching user data from Firestore:", e);
@@ -146,7 +153,7 @@ function setupAuthStateListener() {
       
       // If page is protected, redirect to login
       if (!isPublic) {
-        window.location.href = 'login.html';
+        window.location.href = '/login.html';
       }
     }
   });
@@ -209,7 +216,7 @@ function updateNavbars(user, userData) {
 
       // Dashboard Item
       const dashItem = document.createElement('a');
-      dashItem.href = 'dashboard.html';
+      dashItem.href = '/dashboard.html';
       dashItem.className = 'profile-dropdown-item';
       dashItem.innerHTML = '📊 Dashboard';
       menu.appendChild(dashItem);
@@ -217,7 +224,7 @@ function updateNavbars(user, userData) {
       // Admin Item
       if (isAdmin) {
         const adminItem = document.createElement('a');
-        adminItem.href = 'admin.html';
+        adminItem.href = '/admin.html';
         adminItem.className = 'profile-dropdown-item admin-item';
         adminItem.innerHTML = '🔑 Admin Panel';
         menu.appendChild(adminItem);
@@ -234,7 +241,7 @@ function updateNavbars(user, userData) {
       logoutItem.innerHTML = '🚪 Logout';
       logoutItem.addEventListener('click', () => {
         window.auth.signOut().then(() => {
-          window.location.href = 'index.html';
+          window.location.href = '/index.html';
         });
       });
       menu.appendChild(logoutItem);
@@ -280,14 +287,14 @@ function updateNavbars(user, userData) {
       userInfo.appendChild(greeting);
 
       const dashLink = document.createElement('a');
-      dashLink.href = 'dashboard.html';
+      dashLink.href = '/dashboard.html';
       dashLink.className = 'drawer-link';
       dashLink.innerHTML = '📊 Dashboard';
       userInfo.appendChild(dashLink);
 
       if (isAdmin) {
         const adminLink = document.createElement('a');
-        adminLink.href = 'admin.html';
+        adminLink.href = '/admin.html';
         adminLink.className = 'drawer-link';
         adminLink.style.color = 'var(--gold-dk)';
         adminLink.innerHTML = '🔑 Admin Panel';
@@ -300,7 +307,7 @@ function updateNavbars(user, userData) {
       logoutBtn.innerHTML = '🚪 Logout';
       logoutBtn.addEventListener('click', () => {
         window.auth.signOut().then(() => {
-          window.location.href = 'index.html';
+          window.location.href = '/index.html';
         });
       });
       userInfo.appendChild(logoutBtn);
@@ -316,7 +323,7 @@ function updateNavbars(user, userData) {
 
       if (isCurrentPagePublic() && !nav.querySelector('a[href*="login.html"]')) {
         const loginBtn = document.createElement('a');
-        loginBtn.href = 'login.html';
+        loginBtn.href = '/login.html';
         loginBtn.className = 'nav-btn primary';
         loginBtn.textContent = '🔑 Log In';
         nav.appendChild(loginBtn);
@@ -335,43 +342,43 @@ function rebuildNavbarLinks(user) {
   const links = [
     {
       id: 'home',
-      href: 'index.html',
+      href: '/index.html',
       label: 'Home',
       icon: `<svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`
     },
     {
       id: 'editor',
-      href: 'home.html',
+      href: '/home.html',
       label: 'Editor',
       icon: `<svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`
     },
     {
       id: 'notes',
-      href: 'notes.html',
+      href: '/notes.html',
       label: 'Notes',
       icon: `<svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`
     },
     {
       id: 'assessments',
-      href: 'assessments.html',
+      href: '/assessments.html',
       label: 'Assessments',
       icon: `<svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`
     },
     {
       id: 'puzzles',
-      href: 'puzzles.html',
+      href: '/puzzles.html',
       label: 'Puzzles',
       icon: `<svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/></svg>`
     },
     {
       id: 'challenges',
-      href: 'challenges.html',
+      href: '/challenges.html',
       label: 'Challenges',
       icon: `<svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
     },
     {
       id: 'projects',
-      href: 'projects.html',
+      href: '/projects.html',
       label: 'Visualizer',
       icon: `<svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
     }
@@ -380,13 +387,13 @@ function rebuildNavbarLinks(user) {
   if (user) {
     links.push({
       id: 'dashboard',
-      href: 'dashboard.html',
+      href: '/dashboard.html',
       label: 'Dashboard',
       icon: `<svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`
     });
   }
 
-  const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+  const currentPath = getPageFileName();
   const isHomeHtml = currentPath === 'home.html';
   const isIndexHtml = currentPath === 'index.html' || currentPath === '';
 
@@ -412,7 +419,8 @@ function rebuildNavbarLinks(user) {
         }
       }
 
-      const isActive = currentPath === lnk.href || (lnk.href === 'index.html' && isIndexHtml);
+      const targetFile = lnk.href.replace(/^\//, '');
+      const isActive = currentPath === targetFile || (targetFile === 'index.html' && isIndexHtml);
       if (isActive) {
         a.classList.add('active');
         a.setAttribute('aria-current', 'page');
@@ -453,7 +461,8 @@ function rebuildNavbarLinks(user) {
       a.href = lnk.href;
       a.className = 'drawer-link';
 
-      const isActive = currentPath === lnk.href || (lnk.href === 'index.html' && isIndexHtml);
+      const targetFile = lnk.href.replace(/^\//, '');
+      const isActive = currentPath === targetFile || (targetFile === 'index.html' && isIndexHtml);
       if (isActive) {
         a.style.color = 'var(--accent)';
         a.setAttribute('aria-current', 'page');
@@ -623,7 +632,7 @@ function injectNavStyles() {
   const styleId = 'dynamic-nav-styles';
   if (document.getElementById(styleId)) return;
 
-  const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+  const currentPath = getPageFileName();
   const isFixedNav = currentPath === 'index.html' || currentPath === '' || currentPath === 'projects.html';
   const isHomeHtml = currentPath === 'home.html';
   const positionStyle = isFixedNav ? 'fixed' : 'sticky';
@@ -1097,7 +1106,7 @@ function setupResponsiveNav() {
   }
 
   const navContainer = header.querySelector('.nav-links, .nav-actions, #navLinks, #nav-links');
-  const isPlayground = window.location.pathname.endsWith('home.html');
+  const isPlayground = getPageFileName() === 'home.html';
 
   if (!hamburger && navContainer) {
     hamburger = document.createElement('button');
@@ -1405,7 +1414,7 @@ Type 'help' for a list of available systems.
               terminalOutput.innerHTML += `\n<span style="color: #39ff14">Bypassing credential validation...</span>\n<span style="color: #39ff14">Access Granted. Opening Administrative Mainframe...</span>`;
               setTimeout(() => {
                 overlay.classList.remove('active');
-                window.location.href = 'admin.html';
+                window.location.href = '/admin.html';
               }, 1500);
             } else {
               terminalOutput.innerHTML += `\n<span style="color: #ff3333">Incorrect passcode. Override aborted.</span>`;
@@ -1472,7 +1481,7 @@ Type 'help' for a list of available systems.
                   terminalOutput.innerHTML += `\n<span style="color: #39ff14">Authenticated as Administrator. Access Granted.</span>`;
                   setTimeout(() => {
                     overlay.classList.remove('active');
-                    window.location.href = 'admin.html';
+                    window.location.href = '/admin.html';
                   }, 1000);
                 } else {
                   terminalOutput.innerHTML += `\n<span style="color: #ffaa00">User role is 'student'. Access denied.</span>`;

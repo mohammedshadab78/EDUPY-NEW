@@ -1,4 +1,4 @@
-// api/_lib/mailer.js
+// backend/services/mailer.js
 // Gmail SMTP email sender using Nodemailer.
 
 const nodemailer = require('nodemailer');

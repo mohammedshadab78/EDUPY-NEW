@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>EduPy – Your Learning Dashboard</title>
-  <link rel="icon" href="logo.png">
+  <link rel="icon" href="/frontend/assets/logo.png">
   <meta name="description" content="Personal Python learning progress, streak, badges, and challenge stats dashboard on EduPy." />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="canonical" href="https://edupy.dpdns.org/dashboard.html" />
@@ -1240,7 +1240,7 @@
 
   <!-- NAVBAR -->
   <header class="nav" id="nav">
-    <a href="index.html" class="nav-brand">
+    <a href="/index.html" class="nav-brand">
       <div class="nav-logo">Py</div>
       <span class="nav-title">EduPy</span>
     </a>
@@ -1273,10 +1273,10 @@
           <button type="button" class="btn-primary-cta" id="continueBtn">
             🚀 Continue Learning
           </button>
-          <a href="home.html" class="btn-quick-chip">💻 Python IDE</a>
-          <a href="notes.html" class="btn-quick-chip">📖 Notes</a>
-          <a href="puzzles.html" class="btn-quick-chip">🧩 Puzzles</a>
-          <a href="certificate.html" class="btn-quick-chip">🎓 Certificate</a>
+          <a href="/home.html" class="btn-quick-chip">💻 Python IDE</a>
+          <a href="/notes.html" class="btn-quick-chip">📖 Notes</a>
+          <a href="/puzzles.html" class="btn-quick-chip">🧩 Puzzles</a>
+          <a href="/certificate.html" class="btn-quick-chip">🎓 Certificate</a>
         </div>
       </div>
 
@@ -1410,7 +1410,7 @@
             <p class="cert-box-sub" id="certBoxSub">
               Earn at least 1 badge to unlock your shareable EduPy certificate.
             </p>
-            <a href="certificate.html" class="level-action-link primary" id="certActionLink" style="width: fit-content;">
+            <a href="/certificate.html" class="level-action-link primary" id="certActionLink" style="width: fit-content;">
               View Certificate Status →
             </a>
           </div>
@@ -1425,23 +1425,23 @@
           </div>
 
           <div class="practice-grid">
-            <a href="puzzles.html" class="practice-link">
+            <a href="/puzzles.html" class="practice-link">
               <span class="practice-count" id="hubPuzzlesCount">0</span>
               <span class="practice-label">Code Puzzles Solved →</span>
             </a>
-            <a href="projects.html" class="practice-link">
+            <a href="/projects.html" class="practice-link">
               <span class="practice-count" id="hubProjectsCount">0</span>
               <span class="practice-label">Projects Visualized →</span>
             </a>
-            <a href="notes.html" class="practice-link">
+            <a href="/notes.html" class="practice-link">
               <span class="practice-count" id="hubBookmarksCount">0</span>
               <span class="practice-label">Bookmarked Notes →</span>
             </a>
-            <a href="home.html" class="practice-link">
+            <a href="/home.html" class="practice-link">
               <span class="practice-count">IDE</span>
               <span class="practice-label">Open Python Editor →</span>
             </a>
-            <a href="challenges.html" class="practice-link" style="grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; background: linear-gradient(135deg, rgba(108, 99, 255, 0.08), rgba(78, 205, 196, 0.08));">
+            <a href="/challenges.html" class="practice-link" style="grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; background: linear-gradient(135deg, rgba(108, 99, 255, 0.08), rgba(78, 205, 196, 0.08));">
               <span class="practice-label" style="color: var(--text);">⚡ Auto-Graded Coding Challenges →</span>
               <span class="practice-count" id="hubChallengesCount">0</span>
             </a>
@@ -1522,11 +1522,11 @@
   <footer class="footer">
     <span>Made with 💜 by Mohammed Shadab · EduPy</span>
     <div style="display:flex;gap:1rem;flex-wrap:wrap;">
-      <a href="index.html">Home</a>
-      <a href="home.html">Editor</a>
-      <a href="notes.html">Notes</a>
-      <a href="assessments.html">Assessments</a>
-      <a href="certificate.html">Certificate</a>
+      <a href="/index.html">Home</a>
+      <a href="/home.html">Editor</a>
+      <a href="/notes.html">Notes</a>
+      <a href="/assessments.html">Assessments</a>
+      <a href="/certificate.html">Certificate</a>
     </div>
   </footer>
 
@@ -1540,7 +1540,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js"></script>
+  <script src="/frontend/js/firebase-config.js"></script>
 
   <script>
     const DASHBOARD_LEVELS = [
@@ -1661,12 +1661,12 @@
       if (passedCount >= DASHBOARD_LEVELS.length) {
         heroSub.textContent = 'All 6 Python levels mastered! Claim or share your official EduPy certificate.';
         contBtn.textContent = '🏆 View Certificate';
-        contBtn.onclick = () => { window.location.href = 'certificate.html'; };
+        contBtn.onclick = () => { window.location.href = '/certificate.html'; };
       } else {
         const curLvl = DASHBOARD_LEVELS[activeLevel - 1];
         heroSub.textContent = `Up next: ${curLvl.name} (${curLvl.sub}). Score 70%+ to earn your next badge.`;
         contBtn.textContent = `🚀 Continue Level ${activeLevel}`;
-        contBtn.onclick = () => { window.location.href = `assessments.html?level=${activeLevel}`; };
+        contBtn.onclick = () => { window.location.href = `/assessments.html?level=${activeLevel}`; };
       }
 
       const ring = document.getElementById('courseProgressRing');
@@ -1761,10 +1761,10 @@
         const actionHtml = isLocked
           ? `<span class="level-locked-note">Complete Level ${levelNum - 1} with 70%+ to unlock</span>`
           : `
-            <a href="assessments.html?level=${levelNum}" class="level-action-link primary">
+            <a href="/assessments.html?level=${levelNum}" class="level-action-link primary">
               ${isPassed ? '🔁 Practice Again' : '🎯 Take Assessment'}
             </a>
-            <a href="notes.html" class="level-action-link">📖 Study Notes</a>
+            <a href="/notes.html" class="level-action-link">📖 Study Notes</a>
           `;
 
         return `
@@ -2199,7 +2199,7 @@
         actionBtn.style.display = 'none';
       } else {
         actionBtn.style.display = 'block';
-        actionBtn.href = `assessments.html?level=${index + 1}`;
+        actionBtn.href = `/assessments.html?level=${index + 1}`;
         actionBtn.textContent = isPassed ? 'Practice Again →' : 'Take Assessment →';
       }
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>EduPy – Certificate Generator</title>
-  <link rel="icon" href="logo.png">
+  <link rel="icon" href="/frontend/assets/logo.png">
   <meta name="description" content="Generate, download PDF, and publicly verify earned Python achievement certificates on EduPy." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://edupy.dpdns.org/certificate.html" />
@@ -402,15 +402,15 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-  <script src="firebase-config.js"></script>
+  <script src="/frontend/js/firebase-config.js"></script>
 </head>
 <body>
 
 <!-- NAVBAR -->
 <header class="nav" id="nav">
-  <a href="index.html" class="nav-brand">
+  <a href="/index.html" class="nav-brand">
     <div class="nav-logo" style="width: 38px; height: 38px; flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #fff !important; padding: 2px; border-radius: 12px;">
-      <img src="logo.png" alt="EduPy Logo" style="width: 100%; height: 100%; object-fit: contain;">
+      <img src="/frontend/assets/logo.png" alt="EduPy Logo" style="width: 100%; height: 100%; object-fit: contain;">
     </div>
     <span class="nav-title">EduPy</span>
   </a>
@@ -456,7 +456,7 @@
       <span style="font-size:1.4rem;flex-shrink:0">⚠️</span>
       <div class="warning-text">
         No badges earned yet!
-        <a href="assessments.html" class="warning-link">Complete levels first →</a><br>
+        <a href="/assessments.html" class="warning-link">Complete levels first →</a><br>
         <small style="opacity:.7">Score 70%+ on any level to earn a badge.</small>
       </div>
     </div>
@@ -583,10 +583,10 @@
 <footer class="footer">
   <span>Made with 💜 by Mohammed Shadab · EduPy</span>
   <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;">
-    <a href="index.html">Home</a>
-    <a href="home.html">Editor</a>
-    <a href="notes.html">Notes</a>
-    <a href="assessments.html">Assessments</a>
+    <a href="/index.html">Home</a>
+    <a href="/home.html">Editor</a>
+    <a href="/notes.html">Notes</a>
+    <a href="/assessments.html">Assessments</a>
   </div>
 </footer>
 
@@ -735,7 +735,7 @@ async function generateCert() {
       <strong>Certificate Generation Locked!</strong><br>
       You must score at least <strong>70% (7/10)</strong> on at least one assessment to generate a certificate.
       Your current best score is <strong>${bestScorePct}%</strong>.<br>
-      <a href="assessments.html" class="warning-link">Go complete assessments first →</a>
+      <a href="/assessments.html" class="warning-link">Go complete assessments first →</a>
     `;
     warningBox.classList.add('show');
     warningBox.scrollIntoView({ behavior:'smooth', block:'center' });
@@ -744,7 +744,7 @@ async function generateCert() {
 
   if (!window.auth || !window.auth.currentUser) {
     alert("You must be logged in to generate and save your certificate.");
-    window.location.href = 'login.html';
+    window.location.href = '/login.html';
     return;
   }
 

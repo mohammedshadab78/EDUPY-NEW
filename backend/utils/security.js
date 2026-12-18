@@ -1,4 +1,4 @@
-// api/_lib/security.js
+// backend/utils/security.js
 // Shared security, origin verification, HMAC token signing, and HTTP helpers.
 
 const crypto = require('crypto');

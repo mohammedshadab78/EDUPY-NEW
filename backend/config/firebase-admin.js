@@ -1,4 +1,4 @@
-// api/_lib/firebase-admin.js
+// backend/config/firebase-admin.js
 // Singleton Firebase Admin SDK initializer supporting flexible Vercel env vars.
 
 const admin = require('firebase-admin');

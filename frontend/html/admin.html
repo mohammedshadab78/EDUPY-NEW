@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>EduPy – Admin Panel</title>
-  <link rel="icon" href="logo.png">
+  <link rel="icon" href="/frontend/assets/logo.png">
   <meta name="description" content="EduPy Course Administration Panel." />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="canonical" href="https://edupy.dpdns.org/admin.html" />
@@ -645,7 +645,7 @@
 
   <!-- NAVBAR -->
   <header class="nav" id="nav">
-    <a href="index.html" class="nav-brand">
+    <a href="/index.html" class="nav-brand">
       <div class="nav-logo">Py</div>
       <span class="nav-title">EduPy</span>
     </a>
@@ -1341,9 +1341,9 @@
   <footer class="footer">
     <span>Made with 💜 by Mohammed Shadab · EduPy Admin</span>
     <div style="display:flex;gap:1rem;flex-wrap:wrap;">
-      <a href="index.html">Home</a>
-      <a href="dashboard.html">Dashboard</a>
-      <a href="home.html">Editor</a>
+      <a href="/index.html">Home</a>
+      <a href="/dashboard.html">Dashboard</a>
+      <a href="/home.html">Editor</a>
     </div>
   </footer>
 
@@ -1354,8 +1354,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-  <script src="edupy-challenges.js"></script>
-  <script src="firebase-config.js"></script>
+  <script src="/frontend/js/edupy-challenges.js"></script>
+  <script src="/frontend/js/firebase-config.js"></script>
 
   <script>
     // System metadata maps
@@ -1402,11 +1402,11 @@
             // Denied - Redirect to dashboard
             console.warn("User is not admin. Redirecting...");
             alert("Access Denied! Admin role is required to access this panel.");
-            window.location.href = 'dashboard.html';
+            window.location.href = '/dashboard.html';
           }
         } catch (e) {
           console.error("Error verifying admin role:", e);
-          window.location.href = 'dashboard.html';
+          window.location.href = '/dashboard.html';
         }
       });
     }

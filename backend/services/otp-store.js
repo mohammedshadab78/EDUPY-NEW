@@ -1,4 +1,4 @@
-// api/_lib/otp-store.js
+// backend/services/otp-store.js
 // Shared 6-digit OTP challenge creation, rate-limiting, and atomic verification.
 
 const crypto = require('crypto');
@@ -11,7 +11,7 @@ const {
   verifyOtpHash,
   parseCookies,
   setSignedCookie
-} = require('./security');
+} = require('../utils/security');
 
 const OTP_TTL_MS = 5 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 30 * 1000;
